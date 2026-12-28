@@ -1,0 +1,14 @@
+---
+description: "AIVO 30-mcp-routing"
+alwaysApply: true
+---
+
+# MCP Routing
+Use only MCPs needed by the task; configured does not mean mandatory.
+- context7: version-specific library documentation not answered by local docs.
+- playwright: browser E2E and interaction validation.
+- github: issues, PRs, checks, review and authorized GitHub actions.
+- cloudflare-api: Workers/D1 diagnostics, bindings and explicitly approved infrastructure actions.
+- chrome-devtools: browser runtime, network and performance diagnosis.
+- stitch: retrieve approved UI designs for the current feature.
+Prefer local evidence for local questions. Never leak secrets. Never deploy, migrate production, destroy data, merge or change permissions without authorization.

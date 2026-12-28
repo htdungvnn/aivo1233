@@ -1,0 +1,11 @@
+---
+description: "AIVO 60-git-github-flow"
+alwaysApply: true
+---
+
+# GitHub Flow
+- Preserve uncommitted and unrelated work. Never casually reset, clean or force push.
+- For approved work targeting main, use feature branch -> PR -> required CI -> merge.
+- Do not bypass branch protections. Fix failing required checks.
+- Commit, push, merge, deploy and destructive operations only when explicitly authorized or covered by an approved workflow.
+- Distinguish implemented, locally verified, CI verified and deployed.

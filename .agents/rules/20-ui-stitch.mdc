@@ -1,0 +1,12 @@
+---
+description: "AIVO 20-ui-stitch"
+globs: "apps/web/**/*,apps/mobile/**/*"
+---
+
+# UI and Stitch
+- Approved Stitch designs are the visual source of truth. Do not redesign approved screens.
+- For relevant UI implementation or polish, invoke installed @frontend-design when appropriate. Use it for craft, responsive behavior and accessibility, never to override approved Stitch layout, colors, typography or interactions.
+- For entirely new UI without approved design, align visual direction before consequential design choices.
+- Use Stitch MCP for relevant approved designs and assets. Keep manual workout distinct from camera coaching.
+- Verify real loading, error, empty and success states. No fake saves.
+- Prefer Playwright for E2E; Chrome DevTools for console/network/performance diagnosis. Avoid both unless needed.

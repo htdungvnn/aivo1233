@@ -1,0 +1,10 @@
+---
+description: "AIVO 10-architecture"
+globs: "apps/**/*,packages/**/*"
+---
+
+# AIVO Architecture
+- Verify the actual repository. Expected stack: pnpm/Turborepo TypeScript, React/Vite Web, Expo Mobile, Hono/Cloudflare Workers API, D1 and shared Zod contracts.
+- Keep business rules, API contracts and validation shared where appropriate across Web and Mobile.
+- Manual tracking, nutrition and workout must work without AI. Never invent health parameters or unsupported backend states.
+- Respect approved workout lifecycle: active, paused, finished, cancelled. Save & Exit pauses; finishing does not imply goal completion.

@@ -1,0 +1,13 @@
+---
+description: "AIVO 40-skills-workflow"
+alwaysApply: true
+---
+
+# Skill Routing
+Read installed SKILL.md and honor invocation rules. Do not mechanically run all skills.
+- grill-me (mattpocock): only when user asks to interrogate requirements or critical ambiguity needs resolution. Ask concise Vietnamese questions with recommendations.
+- to-spec (mattpocock): create an approved durable spec with acceptance criteria, tests and exclusions after decisions settle; do not code in plan-only mode.
+- implement (mattpocock): implement approved scoped work incrementally with verification; avoid ceremony for trivial edits.
+- code-review (mattpocock): review requested diff/PR against spec and standards with actionable file/line findings.
+- frontend-design (anthropics/skills): invoke for frontend creation or meaningful UI polish. Follow approved Stitch design before the skill's creative preferences. Do not redesign approved AIVO screens or add unnecessary animations/dependencies.
+Skills never override explicit user approval gates or repository truth.

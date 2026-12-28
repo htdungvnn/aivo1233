@@ -1,0 +1,10 @@
+---
+description: "AIVO 50-quality-testing"
+globs: "apps/**/*,packages/**/*,tests/**/*"
+---
+
+# Quality and Testing
+- Run relevant targeted tests, typecheck, lint, build and UI checks for the scope. Do not claim unexecuted checks.
+- Test shared contracts, domain transitions, errors and regressions.
+- For UI, compare with approved Stitch and validate responsiveness, accessibility and real API states.
+- Fix CI/root causes rather than hiding failures or weakening checks.

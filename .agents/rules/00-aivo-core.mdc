@@ -1,0 +1,12 @@
+---
+description: "AIVO 00-aivo-core"
+alwaysApply: true
+---
+
+# AIVO Core
+- Explain questions, decisions and blockers in Vietnamese; retain English for code and commands.
+- Inspect branch, working tree, relevant code and approved specs before editing. Preserve unrelated work.
+- Decide routine reversible details autonomously; ask only about consequential unresolved decisions.
+- Respect explicit plan-first approval gates. Work in small verifiable increments.
+- Minimize repeated repository scans, tool calls, subagents and context use.
+- Never fabricate APIs, data, persistence, test results or deployment status.
