@@ -1,159 +1,136 @@
-# Turborepo starter
+# AIVO
 
-This Turborepo starter is maintained by the Turborepo core team.
+**AIVO** is a fitness and nutrition coaching product with a shared backend serving Web and Mobile clients.
 
-## Using this example
+> This README is a proposed repository baseline based on the agreed stack. Verify actual package names, commands, routes, and implemented feature statuses against the repository before publishing.
 
-Run the following command:
+## Product scope
+AIVO aims to support health-profile onboarding, manual health/activity tracking, nutrition tracking, and workout planning. Features should be delivered incrementally with shared contracts and consistent rules across platforms. Do not interpret this list as proof that every feature is complete.
 
-```sh
-npx create-turbo@latest
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Monorepo | pnpm workspaces, Turborepo, TypeScript |
+| Web | React, Vite |
+| Mobile | Expo, React Native |
+| API | Cloudflare Workers, Hono |
+| Database | Cloudflare D1 |
+| Contracts | Shared TypeScript types / validation schemas |
+| Workflow | GitHub Flow, feature branches, PRs, CI |
+
+## Architecture
+
+```text
+             Web (React/Vite)
+                    |
+                    | shared API contracts
+                    v
+            Cloudflare Workers
+               Hono API
+                    ^
+                    | shared API contracts
+                    |
+          Mobile (Expo/React Native)
+                    |
+                    v
+              Cloudflare D1
 ```
 
-## What's inside?
+Both clients call the same API. The API owns authorization, persistence, and authoritative business rules. Platform-specific navigation, layout, and local storage remain in the clients.
 
-This Turborepo includes the following packages/apps:
+## Repository structure
 
-### Apps and Packages
+Actual directory names may differ. Confirm against the current workspace configuration.
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```text
+AIVO/
+├── apps/
+│   ├── web/          # React + Vite
+│   ├── mobile/       # Expo + React Native
+│   └── api/          # Cloudflare Workers + Hono
+├── packages/         # Shared contracts, schemas, utilities (as present)
+├── docs/             # Specs, plans, implementation decisions
+├── AGENTS.md         # Agent working rules
+├── auth.md           # Proposed Web/Mobile authentication design
+├── package.json
+├── pnpm-workspace.yaml
+└── turbo.json
 ```
 
-Without global `turbo`, use your package manager:
+## Prerequisites
+- Node.js version required by the repository (`.node-version`, `.nvmrc`, or `package.json` engines).
+- pnpm version specified by `packageManager` in root `package.json`.
+- Cloudflare account and Wrangler for API/D1 work.
+- Xcode/iOS Simulator for iOS development, or Android Studio/Android Emulator for Android development.
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+Using `fnm` to manage Node versions is optional; do not replace an existing working setup without need.
+
+## Local development
+
+Inspect the repository's scripts first. Common commands are:
+
+```bash
+corepack enable
+pnpm install
+pnpm dev
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+If `pnpm dev` is not defined, use the actual workspace scripts from `package.json`, such as filtered app commands. Do not assume ports, environment variable names, or emulator targets.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+### Environment configuration
+- Copy provided `.env.example` templates into local untracked env files, if available.
+- Configure API origin, identity provider settings, and Cloudflare bindings according to the repository's environment documentation.
+- Use Wrangler secrets or the project's approved secret manager for deployed credentials.
+- Never commit tokens, passwords, `.dev.vars`, or private health data.
 
-```sh
-turbo build --filter=docs
+### Cloudflare D1
+Use migrations and commands defined in the API package. Check the configured database binding and environment before applying migrations. Local and production migration commands must remain distinct; never run production migrations implicitly.
+
+## Core feature areas
+
+| Area | Expected responsibility |
+|---|---|
+| Authentication | Shared identity, sessions, protected API access; see `auth.md` |
+| Onboarding | Health profile collection and completion status |
+| Manual tracking | User-entered health/activity metrics |
+| Nutrition | Manual food/nutrition logging and related calculations |
+| Workout | Manual workout planning and tracking |
+| Shared contracts | Typed requests/responses, validation, consistent errors |
+
+Current completion and PR status must be checked in the repository or project tracker.
+
+## Quality checks
+
+Use scripts that actually exist in the workspace:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
 ```
 
-Without global `turbo`:
+Before a PR, run the required checks and test impacted Web, Mobile, and API flows. Fix failing CI rather than bypassing protections.
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+## Development workflow
+1. Select a task from the approved specs/plan.
+2. Read only relevant documentation and code.
+3. Create a feature branch.
+4. Implement the smallest complete vertical slice.
+5. Validate contracts, database ownership, UI states, and tests.
+6. Open a PR and follow repository review/CI rules.
+7. Merge/deploy only when authorized and allowed by protections.
 
-### Develop
+Coding agents must also follow [AGENTS.md](./AGENTS.md).
 
-To develop all apps and packages, run the following command:
+## Documentation
+- [AGENTS.md](./AGENTS.md): agent operating rules and definition of done.
+- [auth.md](./auth.md): proposed authentication logic for Web/Mobile, pending reconciliation with implementation.
+- `docs/`: approved product specifications, plans, and architecture decisions, where present.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Security and privacy
+AIVO may process sensitive health-related information. Enforce per-user authorization on the API, minimize collected data, avoid sensitive logging, secure credentials, and review retention/deletion requirements before production launch.
 
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+## Project status
+This README does not assert that features are merged or deployed. Refer to the repository, CI, and PR history for the current status.
