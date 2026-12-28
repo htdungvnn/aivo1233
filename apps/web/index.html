@@ -1,13 +1,795 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>web</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html><html class="dark scroll-smooth" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>AIVO — Your Personal AI Fitness &amp; Nutrition Coach</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/landing.css" />
+<style>
+    .ambient-shadow {
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.55);
+    }
+    .ambient-shadow-lg {
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75);
+    }
+    .primary-glow {
+      box-shadow: 0 12px 30px -8px rgba(255, 107, 0, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-[#111317] text-[#e2e4e9] font-body-md text-body-md antialiased selection:bg-[#ff6b00]/30 selection:text-white">
+<!-- 1. Sticky Transparent Blurred Header/Navigation -->
+<header class="sticky top-0 z-50 w-full bg-[#111317]/80 backdrop-blur-md border-b border-white/10">
+<div class="flex justify-between items-center max-w-7xl mx-auto px-6 py-4">
+<a class="flex items-center gap-2 font-headline-sm text-headline-sm font-bold text-white tracking-tight" href="#">
+<img src="/favicon.svg" alt="" width="32" height="32" class="w-8 h-8 rounded-lg" />
+<span>AIVO</span>
+</a>
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-8">
+<a class="font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00] transition-colors duration-200" href="#features">Features</a>
+<a class="font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00] transition-colors duration-200" href="#how-it-works">How It Works</a>
+<a class="font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00] transition-colors duration-200" href="#ai-coach">AI Coach</a>
+<a class="font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00] transition-colors duration-200" href="#nutrition">Nutrition</a>
+<a class="font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00] transition-colors duration-200" href="#faq">FAQ</a>
+</nav>
+<div class="flex items-center gap-3">
+<a class="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-full font-label-lg text-label-lg text-[#9ca3af] hover:text-white transition-colors duration-200" href="#cta">Sign In</a>
+<a class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#ff6b00] text-white font-label-lg text-label-lg primary-glow hover:bg-[#e55f00] active:scale-95 transition-all duration-200" href="#cta">Get Started</a>
+<button aria-expanded="false" aria-label="Toggle Menu" class="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-white hover:bg-[#1a1c1f] transition-colors" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+<!-- Mobile Menu Drawer -->
+<div class="hidden md:hidden bg-[#1a1c1f] border-t border-white/10 px-6 py-4 space-y-3 shadow-md" id="mobile-menu">
+<a class="block py-2 font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00]" href="#features">Features</a>
+<a class="block py-2 font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00]" href="#how-it-works">How It Works</a>
+<a class="block py-2 font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00]" href="#ai-coach">AI Coach</a>
+<a class="block py-2 font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00]" href="#nutrition">Nutrition</a>
+<a class="block py-2 font-label-lg text-label-lg text-[#9ca3af] hover:text-[#ff6b00]" href="#faq">FAQ</a>
+<div class="pt-2 flex items-center gap-3">
+<a class="flex-1 text-center py-2.5 rounded-full bg-[#111317] border border-white/10 text-white font-label-lg text-label-lg" href="#cta">Sign In</a>
+<a class="flex-1 text-center py-2.5 rounded-full bg-[#ff6b00] text-white font-label-lg text-label-lg" href="#cta">Get Started</a>
+</div>
+</div>
+</header>
+<main>
+<!-- 2. Hero Section -->
+<section class="relative overflow-hidden pt-16 pb-24 lg:pt-24 lg:pb-32"><img alt="Hero background" class="absolute inset-0 w-full h-full object-cover blur-sm opacity-40 pointer-events-none" src="/assets/coach-workout.jpg"><div class="absolute inset-0 bg-gradient-to-b from-[#111317]/70 via-[#111317]/60 to-[#111317] pointer-events-none"></div>
+<div class="absolute inset-0 pointer-events-none">
+<div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#ff6b00]/15 blur-3xl"></div>
+<div class="absolute top-1/2 -left-24 w-80 h-80 rounded-full bg-[#ff6b00]/10 blur-3xl"></div>
+</div>
+<div class="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-10">
+<div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ff6b00]/15 border border-[#ff6b00]/30 text-[#ff6b00] font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size: 16px;">auto_awesome</span>
+<span>AI-Powered Fitness &amp; Nutrition</span>
+</div>
+<h1 class="font-display-lg-mobile text-display-lg-mobile lg:font-display-lg lg:text-display-lg text-white">
+            Your Personal AI Fitness Coach. Built Around You.
+          </h1>
+<p class="font-body-lg text-body-lg text-[#9ca3af] max-w-xl mx-auto lg:mx-0">
+            Train smarter, eat better, and understand your progress with personalized AI coaching.
+          </p>
+<div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+<a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#ff6b00] text-white font-label-lg text-label-lg primary-glow hover:bg-[#e55f00] active:scale-95 transition-all duration-200" href="#cta">
+<span>Get Started</span>
+<span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+</a>
+<a class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#1a1c1f] text-white border border-white/10 font-label-lg text-label-lg hover:bg-[#282a2d] active:scale-95 transition-all duration-200" href="#features">
+              Explore Features
+            </a>
+</div>
+</div>
+<!-- 3 Overlapping Smartphone Mockups -->
+<div class="lg:col-span-6 relative flex justify-center items-center min-h-[480px] sm:min-h-[540px]">
+<!-- Phone 1 (Left): AIVO Health Dashboard -->
+<div class="hidden sm:block absolute left-0 lg:-left-4 top-12 w-56 rounded-xl bg-[#0c0e11] p-3 ambient-shadow border border-white/10 -rotate-6 z-10">
+<div class="rounded-lg bg-[#1a1c1f] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-[#9ca3af]">Health Dashboard</span>
+<span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 18px;">monitoring</span>
+</div>
+<div class="bg-[#0c0e11] rounded-lg p-3 space-y-1.5 border border-white/5">
+<span class="font-label-sm text-label-sm text-[#9ca3af]">Daily Activity</span>
+<div class="font-headline-md text-headline-md text-white">84%</div>
+<div class="w-full h-2 rounded-full bg-[#282a2d] overflow-hidden">
+<div class="h-full w-4/5 rounded-full bg-[#ff6b00]"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="bg-[#0c0e11] rounded-lg p-2.5 border border-white/5">
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">Active</span>
+<span class="font-headline-sm text-headline-sm text-white">42m</span>
+</div>
+<div class="bg-[#0c0e11] rounded-lg p-2.5 border border-white/5">
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">Goal</span>
+<span class="font-headline-sm text-headline-sm text-[#ff6b00]">On Track</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Phone 2 (Center): AI Workout Coach -->
+<div class="relative z-20 w-64 sm:w-72 rounded-xl bg-[#0c0e11] p-3 ambient-shadow-lg border border-white/15">
+<div class="relative rounded-lg overflow-hidden bg-[#111317] aspect-[9/16] flex flex-col justify-between p-4 text-white">
+<img class="absolute inset-0 w-full h-full object-cover opacity-55" alt="AI workout coach" src="/assets/coach-workout.jpg">
+<!-- Pose tracking skeleton overlay -->
+
+<div class="relative z-10 flex items-center justify-between">
+<span class="px-2.5 py-1 rounded-full bg-[#0c0e11]/70 backdrop-blur-md border border-white/10 font-label-sm text-label-sm text-white">AI Coach</span>
+<span class="px-2.5 py-1 rounded-full bg-[#ff6b00] text-white font-label-sm text-label-sm">Live</span>
+</div>
+<div class="relative z-10 space-y-2">
+<div class="rounded-lg bg-[#0c0e11]/90 backdrop-blur-md border border-white/10 p-3 text-white">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-[#9ca3af]">Squat</span>
+<span class="font-headline-sm text-headline-sm text-[#ff6b00]">08 / 12</span>
+</div>
+<p class="font-body-sm text-body-sm text-[#ffb693] mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+<span>Keep your back neutral</span>
+</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Phone 3 (Right): AI Nutrition -->
+<div class="hidden sm:block absolute right-0 lg:-right-4 bottom-8 w-56 rounded-xl bg-[#0c0e11] p-3 ambient-shadow border border-white/10 rotate-6 z-10">
+<div class="rounded-lg bg-[#1a1c1f] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-[#9ca3af]">AI Nutrition</span>
+<span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 18px;">restaurant</span>
+</div>
+<div class="rounded-lg overflow-hidden h-24">
+<img class="w-full h-full object-cover"  src="/assets/meal-salmon.jpg">
+</div>
+<div class="bg-[#0c0e11] rounded-lg p-2.5 space-y-1 border border-white/5">
+<div class="flex justify-between items-center">
+<span class="font-label-sm text-label-sm text-[#9ca3af]">Est. Calories</span>
+<span class="font-label-lg text-label-lg text-white">~550 kcal</span>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-[#9ca3af] pt-1">
+<span>P: 35g</span>
+<span>C: 65g</span>
+<span>F: 15g</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Value Proposition (#features) -->
+<section class="py-20 lg:py-28 bg-[#0c0e11]" id="features">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center max-w-2xl mx-auto space-y-3 mb-16">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            Everything You Need to Reach Your Goals
+          </h2>
+<p class="font-body-lg text-body-lg text-[#9ca3af]">
+            One intelligent companion for training, nutrition, and personal progress.
+          </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+<!-- Card 1 -->
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 flex flex-col justify-between space-y-6 hover:-translate-y-1 transition-transform duration-200">
+<div class="space-y-4">
+<div class="w-12 h-12 rounded-xl bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">calendar_month</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white">Personalized Fitness Plans</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+                Adaptive weekly workout schedules built around your fitness level, available time, and personal goals.
+              </p>
+</div>
+<div class="rounded-lg bg-[#111317] border border-white/5 p-3 space-y-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm text-[#9ca3af]">
+<span>Mon • Strength</span>
+<span class="text-[#ffb693]">Done</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-white">
+<span>Wed • Mobility</span>
+<span class="text-[#ff6b00]">Today</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 flex flex-col justify-between space-y-6 hover:-translate-y-1 transition-transform duration-200">
+<div class="space-y-4">
+<div class="w-12 h-12 rounded-xl bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">videocam</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white">Real-Time AI Workout Coach</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+                Camera-based pose tracking counts repetitions automatically and provides live form guidance.
+              </p>
+</div>
+<div class="rounded-lg bg-[#111317] border border-white/5 p-3 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-white">Rep Counter</span>
+<span class="px-2.5 py-1 rounded-full bg-[#ff6b00]/20 text-[#ff6b00] font-label-sm text-label-sm">08 / 12</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 flex flex-col justify-between space-y-6 hover:-translate-y-1 transition-transform duration-200">
+<div class="space-y-4">
+<div class="w-12 h-12 rounded-xl bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">photo_camera</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white">Smarter Nutrition Tracking</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+                Snap a photo of your meal to get instant AI-estimated calories and macronutrient breakdowns.
+              </p>
+</div>
+<div class="rounded-lg bg-[#111317] border border-white/5 p-3 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-white">Meal Scan</span>
+<span class="font-label-sm text-label-sm text-[#ffb693]">~550 kcal</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 flex flex-col justify-between space-y-6 hover:-translate-y-1 transition-transform duration-200">
+<div class="space-y-4">
+<div class="w-12 h-12 rounded-xl bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">monitoring</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white">Understand Your Progress</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+                Visualize your consistency, weight trends, and daily activity completion in one clear dashboard.
+              </p>
+</div>
+<div class="rounded-lg bg-[#111317] border border-white/5 p-3 flex items-center gap-2">
+<div class="flex-1 h-2 rounded-full bg-[#282a2d] overflow-hidden">
+<div class="h-full w-3/4 rounded-full bg-[#ff6b00]"></div>
+</div>
+<span class="font-label-sm text-label-sm text-white">75%</span>
+</div>
+</div>
+<div aria-hidden="true" class="hidden lg:flex items-center justify-center pointer-events-none absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 z-20"><span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00]/70"></span><span class="w-3 h-[2px] bg-[#ff6b00]/40"></span><span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 14px;">arrow_forward</span></div><div aria-hidden="true" class="hidden lg:flex items-center justify-center pointer-events-none absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 z-20"><span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00]/70"></span><span class="w-3 h-[2px] bg-[#ff6b00]/40"></span><span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 14px;">arrow_forward</span></div><div aria-hidden="true" class="hidden lg:flex items-center justify-center pointer-events-none absolute top-1/2 left-[75%] -translate-x-1/2 -translate-y-1/2 z-20"><span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00]/70"></span><span class="w-3 h-[2px] bg-[#ff6b00]/40"></span><span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 14px;">arrow_forward</span></div></div>
+</div>
+</section>
+<!-- 4. How AIVO Works (#how-it-works) -->
+<section class="py-20 lg:py-28 bg-[#111317]" id="how-it-works">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center max-w-2xl mx-auto space-y-3 mb-16">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            Your Fitness Journey, Simplified
+          </h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-3">
+<span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#ff6b00] text-white font-label-lg text-label-lg">1</span>
+<h3 class="font-headline-sm text-headline-sm text-white">Create Your Profile</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">Share your goals, fitness level, and preferences in minutes.</p>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-3">
+<span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#ff6b00] text-white font-label-lg text-label-lg">2</span>
+<h3 class="font-headline-sm text-headline-sm text-white">Get Your AI Plan</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">Receive a tailored workout and nutrition routine built around your day.</p>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-3">
+<span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#ff6b00] text-white font-label-lg text-label-lg">3</span>
+<h3 class="font-headline-sm text-headline-sm text-white">Train &amp; Track</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">Follow guided workouts with live rep counting and log meals with a photo.</p>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-3">
+<span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#ff6b00] text-white font-label-lg text-label-lg">4</span>
+<h3 class="font-headline-sm text-headline-sm text-white">Review &amp; Improve</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">Track your trends and let AIVO refine your plan as you progress.</p>
+</div>
+<div aria-hidden="true" class="hidden lg:flex items-center justify-center pointer-events-none absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 z-20"><span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00]/70"></span><span class="w-3 h-[2px] bg-[#ff6b00]/40"></span><span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 14px;">arrow_forward</span></div><div aria-hidden="true" class="hidden lg:flex items-center justify-center pointer-events-none absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 z-20"><span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00]/70"></span><span class="w-3 h-[2px] bg-[#ff6b00]/40"></span><span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 14px;">arrow_forward</span></div><div aria-hidden="true" class="hidden lg:flex items-center justify-center pointer-events-none absolute top-1/2 left-[75%] -translate-x-1/2 -translate-y-1/2 z-20"><span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00]/70"></span><span class="w-3 h-[2px] bg-[#ff6b00]/40"></span><span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 14px;">arrow_forward</span></div></div>
+</div>
+</section>
+<!-- 5. AI Workout Coach Showcase (#ai-coach) -->
+<section class="py-20 lg:py-28 bg-[#0c0e11]" id="ai-coach">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<!-- Left: Large Smartphone Mockup -->
+<div class="lg:col-span-6 flex justify-center">
+<div class="w-72 sm:w-80 rounded-xl bg-[#1a1c1f] p-3.5 ambient-shadow-lg border border-white/15">
+<div class="relative rounded-lg overflow-hidden bg-[#111317] aspect-[9/16] flex flex-col justify-between p-4 text-white">
+<img class="absolute inset-0 w-full h-full object-cover opacity-55"  src="/assets/coach-workout.jpg">
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewBox="0 0 200 350">
+<circle cx="100" cy="80" fill="#ff6b00" r="5"></circle>
+<circle cx="78" cy="118" fill="#ff6b00" r="4"></circle>
+<circle cx="122" cy="118" fill="#ff6b00" r="4"></circle>
+<circle cx="72" cy="175" fill="#ff6b00" r="4"></circle>
+<circle cx="128" cy="175" fill="#ff6b00" r="4"></circle>
+<circle cx="78" cy="240" fill="#ff6b00" r="4"></circle>
+<circle cx="122" cy="240" fill="#ff6b00" r="4"></circle>
+<path d="M100 80 L78 118 L72 175 L78 240 M100 80 L122 118 L128 175 L122 240 M78 118 L122 118 M72 175 L128 175" stroke="#ff6b00" stroke-dasharray="4 3" stroke-width="2.5"></path>
+</svg>
+<div class="relative z-10 flex items-center justify-between">
+<span class="px-3 py-1 rounded-full bg-[#0c0e11]/75 backdrop-blur-md border border-white/10 font-label-sm text-label-sm flex items-center gap-1.5 text-white">
+<span class="w-2 h-2 rounded-full bg-[#ff6b00]"></span>
+<span>04:18</span>
+</span>
+<div class="flex items-center gap-2">
+<span class="w-8 h-8 rounded-full bg-[#0c0e11]/75 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
+<span class="material-symbols-outlined" style="font-size: 16px;">volume_up</span>
+</span>
+<span class="w-8 h-8 rounded-full bg-[#0c0e11]/75 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
+<span class="material-symbols-outlined" style="font-size: 16px;">pause</span>
+</span>
+</div>
+</div>
+<div class="relative z-10 rounded-xl bg-[#0c0e11]/95 backdrop-blur-md border border-white/10 p-4 text-white space-y-2">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">Exercise</span>
+<span class="font-headline-sm text-headline-sm text-white">Squat</span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">Reps</span>
+<span class="font-headline-md text-headline-md text-[#ff6b00]">08 / 12</span>
+</div>
+</div>
+<div class="pt-2 border-t border-white/10 flex items-center gap-2 text-[#ffb693] font-label-lg text-label-lg">
+<span class="material-symbols-outlined" style="font-size: 18px;">check_circle</span>
+<span>Keep your back neutral</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Feature Explanation -->
+<div class="lg:col-span-6 space-y-6">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            Your AI Coach. Right in Your Pocket.
+          </h2>
+<p class="font-body-lg text-body-lg text-[#9ca3af]">
+            Turn your phone into an intelligent workout companion with camera-based movement tracking.
+          </p>
+<ul class="space-y-4 pt-2">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-[#ff6b00] mt-0.5">check_circle</span>
+<div>
+<span class="font-label-lg text-label-lg text-white block">Camera-based pose tracking</span>
+<span class="font-body-sm text-body-sm text-[#9ca3af]">Real-time skeletal keypoint detection during your sets.</span>
+</div>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-[#ff6b00] mt-0.5">check_circle</span>
+<div>
+<span class="font-label-lg text-label-lg text-white block">Automatic rep counting</span>
+<span class="font-body-sm text-body-sm text-[#9ca3af]">Focus on your movement while AIVO counts every repetition.</span>
+</div>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-[#ff6b00] mt-0.5">check_circle</span>
+<div>
+<span class="font-label-lg text-label-lg text-white block">Exercise form guidance</span>
+<span class="font-body-sm text-body-sm text-[#9ca3af]">Clear visual and audio cues to help you maintain proper posture.</span>
+</div>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-[#ff6b00] mt-0.5">check_circle</span>
+<div>
+<span class="font-label-lg text-label-lg text-white block">Workout summaries &amp; voice controls</span>
+<span class="font-body-sm text-body-sm text-[#9ca3af]">Hands-free camera and voice controls with instant post-session recaps.</span>
+</div>
+</li>
+</ul>
+<div class="rounded-xl bg-[#1a1c1f] p-4 border border-white/10 flex items-center gap-3">
+<span class="material-symbols-outlined text-[#ff6b00]">verified_user</span>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+              Camera-based movement analysis is designed to work on-device.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. AI Nutrition Showcase (#nutrition) -->
+<section class="py-20 lg:py-28 bg-[#111317]" id="nutrition">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<!-- Left: Text & Flow -->
+<div class="lg:col-span-6 space-y-6">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            Know What's on Your Plate.
+          </h2>
+<p class="font-body-lg text-body-lg text-[#9ca3af]">
+            Capture your meal, review AI-estimated nutrition information, and stay aligned with your goals.
+          </p>
+<ul class="space-y-3">
+<li class="flex items-center gap-3 font-body-md text-body-md text-[#e2e4e9]">
+<span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 20px;">check_circle</span>
+<span>Photo-based meal logging</span>
+</li>
+<li class="flex items-center gap-3 font-body-md text-body-md text-[#e2e4e9]">
+<span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 20px;">check_circle</span>
+<span>Calorie estimates &amp; macronutrient tracking</span>
+</li>
+<li class="flex items-center gap-3 font-body-md text-body-md text-[#e2e4e9]">
+<span class="material-symbols-outlined text-[#ff6b00]" style="font-size: 20px;">check_circle</span>
+<span>Personalized meal plans &amp; daily nutrition overview</span>
+</li>
+</ul>
+<!-- Visual Flow -->
+<div class="pt-4">
+<span class="font-label-sm text-label-sm text-[#9ca3af] block mb-3">How Meal Logging Works</span>
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-3 py-1.5 rounded-full bg-[#1a1c1f] border border-white/10 font-label-sm text-label-sm text-[#e2e4e9]">Food photo</span>
+<span class="material-symbols-outlined text-[#9ca3af]" style="font-size: 16px;">arrow_forward</span>
+<span class="px-3 py-1.5 rounded-full bg-[#ff6b00]/20 border border-[#ff6b00]/30 font-label-sm text-label-sm text-[#ff6b00]">AI analysis</span>
+<span class="material-symbols-outlined text-[#9ca3af]" style="font-size: 16px;">arrow_forward</span>
+<span class="px-3 py-1.5 rounded-full bg-[#1a1c1f] border border-white/10 font-label-sm text-label-sm text-[#e2e4e9]">Estimated nutrition</span>
+<span class="material-symbols-outlined text-[#9ca3af]" style="font-size: 16px;">arrow_forward</span>
+<span class="px-3 py-1.5 rounded-full bg-[#1a1c1f] border border-white/10 font-label-sm text-label-sm text-[#e2e4e9]">User confirmation</span>
+<span class="material-symbols-outlined text-[#9ca3af]" style="font-size: 16px;">arrow_forward</span>
+<span class="px-3 py-1.5 rounded-full bg-[#ff6b00] font-label-sm text-label-sm text-white">Meal log</span>
+</div>
+</div>
+</div>
+<!-- Right: Nutrition Mobile UI -->
+<div class="lg:col-span-6 flex justify-center">
+<div class="w-full max-w-sm rounded-xl bg-[#1a1c1f] p-4 ambient-shadow-lg border border-white/10 space-y-4">
+<div class="rounded-lg overflow-hidden h-56 relative">
+<img class="w-full h-full object-cover"  src="/assets/meal-chicken.jpg">
+<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0c0e11]/85 backdrop-blur-md border border-white/10 font-label-sm text-label-sm text-white">
+                AI Meal Analysis
+              </span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-white">Grilled Chicken Bowl</h3>
+<span class="font-label-sm text-label-sm text-[#9ca3af]">Illustrative estimates • Review before saving</span>
+</div>
+<span class="px-3 py-1 rounded-full bg-[#ff6b00]/20 text-[#ff6b00] font-label-lg text-label-lg">~550 kcal</span>
+</div>
+<div class="grid grid-cols-3 gap-3 pt-2">
+<div class="rounded-lg bg-[#111317] border border-white/5 p-3 text-center">
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">Protein</span>
+<span class="font-headline-sm text-headline-sm text-white">~35g</span>
+</div>
+<div class="rounded-lg bg-[#111317] border border-white/5 p-3 text-center">
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">Carbs</span>
+<span class="font-headline-sm text-headline-sm text-white">~65g</span>
+</div>
+<div class="rounded-lg bg-[#111317] border border-white/5 p-3 text-center">
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">Fat</span>
+<span class="font-headline-sm text-headline-sm text-white">~15g</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. Health Dashboard Showcase -->
+<section class="py-20 lg:py-28 bg-[#0c0e11]">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center max-w-2xl mx-auto space-y-3 mb-14">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            See the Bigger Picture of Your Health.
+          </h2>
+<p class="font-body-lg text-body-lg text-[#9ca3af]">
+            Bring your fitness goals, daily activities, and health trends together in one clear view.
+          </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Weight Trend Chart Card -->
+<div class="md:col-span-7 bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-4"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><span class="font-label-sm text-label-sm text-[#9ca3af]">30-Day Overview</span><h3 class="font-headline-sm text-headline-sm text-white">Body Health Trends (30 Days)</h3></div><div class="flex flex-wrap items-center gap-3"><div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#111317] border border-white/5"><span class="w-2 h-2 rounded-full bg-[#ff6b00]"></span><span class="font-label-sm text-label-sm text-[#e2e4e9]">Weight</span><span class="font-label-sm text-label-sm text-[#ff6b00]">68.4 kg (-1.2)</span></div><div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#111317] border border-white/5"><span class="w-2 h-2 rounded-full bg-[#10b981]"></span><span class="font-label-sm text-label-sm text-[#e2e4e9]">Muscle</span><span class="font-label-sm text-label-sm text-[#10b981]">42.8% (+1.4%)</span></div><div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#111317] border border-white/5"><span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span><span class="font-label-sm text-label-sm text-[#e2e4e9]">Body Fat</span><span class="font-label-sm text-label-sm text-[#38bdf8]">16.2% (-0.8%)</span></div></div></div><div class="relative pt-2"><svg class="w-full h-48 overflow-visible" viewBox="0 0 600 180" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad-weight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff6b00" stop-opacity="0.28"></stop><stop offset="100%" stop-color="#ff6b00" stop-opacity="0"></stop></linearGradient><linearGradient id="grad-muscle" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.22"></stop><stop offset="100%" stop-color="#10b981" stop-opacity="0"></stop></linearGradient><linearGradient id="grad-fat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"></stop><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop></linearGradient><filter id="glow-orange" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur><feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter><filter id="glow-emerald" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur><feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter><filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur><feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs><line x1="40" y1="25" x2="580" y2="25" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"></line><line x1="40" y1="65" x2="580" y2="65" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"></line><line x1="40" y1="105" x2="580" y2="105" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"></line><line x1="40" y1="145" x2="580" y2="145" stroke="rgba(255,255,255,0.1)"></line><text x="32" y="29" fill="#9ca3af" font-size="10" text-anchor="end" font-family="Inter, sans-serif">High</text><text x="32" y="69" fill="#9ca3af" font-size="10" text-anchor="end" font-family="Inter, sans-serif">Mid</text><text x="32" y="109" fill="#9ca3af" font-size="10" text-anchor="end" font-family="Inter, sans-serif">Low</text><text x="55" y="166" fill="#9ca3af" font-size="11" text-anchor="middle" font-family="Inter, sans-serif">Week 1</text><text x="225" y="166" fill="#9ca3af" font-size="11" text-anchor="middle" font-family="Inter, sans-serif">Week 2</text><text x="395" y="166" fill="#9ca3af" font-size="11" text-anchor="middle" font-family="Inter, sans-serif">Week 3</text><text x="565" y="166" fill="#9ca3af" font-size="11" text-anchor="middle" font-family="Inter, sans-serif">Week 4</text><path d="M 55 42 C 125 44, 165 56, 225 62 C 285 68, 335 76, 395 85 C 455 94, 505 98, 565 104 L 565 145 L 55 145 Z" fill="url(#grad-weight)"></path><path d="M 55 112 C 125 108, 165 98, 225 92 C 285 86, 335 74, 395 66 C 455 58, 505 48, 565 42 L 565 145 L 55 145 Z" fill="url(#grad-muscle)"></path><path d="M 55 78 C 125 82, 165 86, 225 95 C 285 104, 335 108, 395 115 C 455 122, 505 124, 565 128 L 565 145 L 55 145 Z" fill="url(#grad-fat)"></path><path d="M 55 42 C 125 44, 165 56, 225 62 C 285 68, 335 76, 395 85 C 455 94, 505 98, 565 104" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" fill="none"></path><path d="M 55 112 C 125 108, 165 98, 225 92 C 285 86, 335 74, 395 66 C 455 58, 505 48, 565 42" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" fill="none"></path><path d="M 55 78 C 125 82, 165 86, 225 95 C 285 104, 335 108, 395 115 C 455 122, 505 124, 565 128" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" fill="none"></path><circle cx="565" cy="104" r="5" fill="#ff6b00" stroke="#1a1c1f" stroke-width="2" filter="url(#glow-orange)"></circle><circle cx="565" cy="42" r="5" fill="#10b981" stroke="#1a1c1f" stroke-width="2" filter="url(#glow-emerald)"></circle><circle cx="565" cy="128" r="5" fill="#38bdf8" stroke="#1a1c1f" stroke-width="2" filter="url(#glow-cyan)"></circle></svg></div></div>
+<!-- Fitness Goal Progress & Daily Activity -->
+<div class="md:col-span-5 grid grid-cols-1 gap-6">
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-[#9ca3af]">Fitness Goal Progress</span>
+<span class="font-label-lg text-label-lg text-[#ff6b00]">82%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-[#282a2d] overflow-hidden">
+<div class="h-full w-4/5 rounded-full bg-[#ff6b00]"></div>
+</div>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">4 of 5 weekly workouts completed</p>
+</div>
+<div class="grid grid-cols-2 gap-6">
+<div class="bg-[#1a1c1f] rounded-xl p-5 ambient-shadow border border-white/10 space-y-1">
+<span class="font-label-sm text-label-sm text-[#9ca3af]">Daily Activity</span>
+<div class="font-headline-md text-headline-md text-white">8,420</div>
+<span class="font-body-sm text-body-sm text-[#ffb693]">Steps today</span>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl p-5 ambient-shadow border border-white/10 space-y-1">
+<span class="font-label-sm text-label-sm text-[#9ca3af]">Nutrition</span>
+<div class="font-headline-md text-headline-md text-white">1,950</div>
+<span class="font-body-sm text-body-sm text-[#9ca3af]">kcal logged</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 8. Daily AI Planner -->
+<section class="py-20 lg:py-28 bg-[#111317]">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<div class="lg:col-span-5 space-y-4">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            A Plan That Fits Your Life.
+          </h2>
+<p class="font-body-lg text-body-lg text-[#9ca3af]">
+            Stay organized with personalized daily workouts, meals, and activities.
+          </p>
+</div>
+<div class="lg:col-span-7">
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow-lg border border-white/10 space-y-4">
+<!-- 07:00 Breakfast -->
+<div class="flex items-center justify-between p-4 rounded-xl bg-[#111317] border border-white/5">
+<div class="flex items-center gap-4">
+<span class="w-10 h-10 rounded-lg bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">restaurant</span>
+</span>
+<div>
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">07:00</span>
+<span class="font-label-lg text-label-lg text-white">Breakfast</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 rounded-full bg-[#ff6b00]/15 text-[#ffb693] font-label-sm text-label-sm">Completed</span>
+<button class="px-3 py-1.5 rounded-full bg-[#1a1c1f] border border-white/10 font-label-sm text-label-sm text-[#e2e4e9]" type="button">View</button>
+</div>
+</div>
+<!-- 09:00 Workout -->
+<div class="flex items-center justify-between p-4 rounded-xl bg-[#111317] border border-white/5">
+<div class="flex items-center gap-4">
+<span class="w-10 h-10 rounded-lg bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">fitness_center</span>
+</span>
+<div>
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">09:00</span>
+<span class="font-label-lg text-label-lg text-white">Workout</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 rounded-full bg-[#ff6b00]/15 text-[#ffb693] font-label-sm text-label-sm">Completed</span>
+<button class="px-3 py-1.5 rounded-full bg-[#1a1c1f] border border-white/10 font-label-sm text-label-sm text-[#e2e4e9]" type="button">Summary</button>
+</div>
+</div>
+<!-- 12:00 Lunch -->
+<div class="flex items-center justify-between p-4 rounded-xl bg-[#1e2023] border border-white/10">
+<div class="flex items-center gap-4">
+<span class="w-10 h-10 rounded-lg bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">restaurant</span>
+</span>
+<div>
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">12:00</span>
+<span class="font-label-lg text-label-lg text-white">Lunch</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 rounded-full bg-[#282a2d] text-[#9ca3af] font-label-sm text-label-sm">Pending</span>
+<button class="px-3 py-1.5 rounded-full bg-[#ff6b00] text-white font-label-sm text-label-sm hover:bg-[#e55f00] transition-colors" type="button">Log Meal</button>
+</div>
+</div>
+<!-- 18:00 Walking -->
+<div class="flex items-center justify-between p-4 rounded-xl bg-[#1e2023] border border-white/10">
+<div class="flex items-center gap-4">
+<span class="w-10 h-10 rounded-lg bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">directions_walk</span>
+</span>
+<div>
+<span class="font-label-sm text-label-sm text-[#9ca3af] block">18:00</span>
+<span class="font-label-lg text-label-lg text-white">Walking</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 rounded-full bg-[#282a2d] text-[#9ca3af] font-label-sm text-label-sm">Pending</span>
+<button class="px-3 py-1.5 rounded-full bg-[#ff6b00] text-white font-label-sm text-label-sm hover:bg-[#e55f00] transition-colors" type="button">Start</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 9. Privacy & Trust -->
+<section class="py-20 lg:py-28 bg-[#0c0e11]">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center max-w-2xl mx-auto space-y-3 mb-14">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            Your Health Journey Is Personal.
+          </h2>
+<p class="font-body-lg text-body-lg text-[#9ca3af]">
+            AIVO is designed to give you control over your fitness and nutrition information.
+          </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-3">
+<span class="w-11 h-11 rounded-xl bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">privacy_tip</span>
+</span>
+<h3 class="font-headline-sm text-headline-sm text-white">User Control</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+              Review and manage your personal fitness and nutrition information at any time.
+            </p>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-3">
+<span class="w-11 h-11 rounded-xl bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">videocam</span>
+</span>
+<h3 class="font-headline-sm text-headline-sm text-white">Camera Privacy</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+              Camera-based coaching is designed around on-device pose analysis.
+            </p>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl p-6 ambient-shadow border border-white/10 space-y-3">
+<span class="w-11 h-11 rounded-xl bg-[#ff6b00]/15 text-[#ff6b00] flex items-center justify-center">
+<span class="material-symbols-outlined">verified_user</span>
+</span>
+<h3 class="font-headline-sm text-headline-sm text-white">Transparent AI</h3>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+              Nutrition estimates can be reviewed and corrected before saving to your log.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 10. Final CTA -->
+<section class="py-20 lg:py-28 bg-[#111317]" id="cta">
+<div class="max-w-7xl mx-auto px-6">
+<div class="rounded-xl bg-gradient-to-br from-[#ff6b00] to-[#cc5500] text-white p-10 lg:p-16 ambient-shadow-lg text-center space-y-6">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            Ready to Build a Healthier Routine?
+          </h2>
+<p class="font-body-lg text-body-lg text-white/90 max-w-xl mx-auto">
+            Start your journey with personalized fitness and nutrition guidance.
+          </p>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+<a class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#111317] text-white font-label-lg text-label-lg hover:bg-[#1a1c1f] active:scale-95 transition-all duration-200" href="#">
+              Get Started with AIVO
+            </a>
+<a class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-full border border-white/40 text-white font-label-lg text-label-lg hover:bg-white/10 active:scale-95 transition-all duration-200" href="#how-it-works">
+              Explore How It Works
+            </a>
+</div>
+</div>
+</div>
+</section>
+<!-- 11. FAQ (#faq) -->
+<section class="py-20 lg:py-28 bg-[#0c0e11]" id="faq">
+<div class="max-w-3xl mx-auto px-6">
+<div class="text-center space-y-3 mb-12">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile lg:font-headline-lg lg:text-headline-lg text-white">
+            Frequently Asked Questions
+          </h2>
+</div>
+<div class="space-y-4" id="faq-accordion">
+<div class="bg-[#1a1c1f] rounded-xl border border-white/10 overflow-hidden">
+<button aria-expanded="true" class="faq-toggle w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-white" type="button">
+<span>1. What is AIVO?</span>
+<span class="material-symbols-outlined transition-transform duration-200 rotate-180 text-[#ff6b00]">expand_more</span>
+</button>
+<div class="faq-content px-5 pb-5 font-body-sm text-body-sm text-[#9ca3af]">
+              AIVO is an AI-powered personal fitness and nutrition coach that helps you plan workouts, track form, and log meals in one place.
+            </div>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl border border-white/10 overflow-hidden">
+<button aria-expanded="false" class="faq-toggle w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-white" type="button">
+<span>2. How does AI workout coaching work?</span>
+<span class="material-symbols-outlined transition-transform duration-200 text-[#9ca3af]">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-sm text-body-sm text-[#9ca3af]">
+              Using your phone's camera, AIVO detects body keypoints in real time to guide your posture and track your workout progress.
+            </div>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl border border-white/10 overflow-hidden">
+<button aria-expanded="false" class="faq-toggle w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-white" type="button">
+<span>3. Can AIVO count workout repetitions?</span>
+<span class="material-symbols-outlined transition-transform duration-200 text-[#9ca3af]">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-sm text-body-sm text-[#9ca3af]">
+              Yes. AIVO automatically counts repetitions for supported exercises so you can stay focused on your form.
+            </div>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl border border-white/10 overflow-hidden">
+<button aria-expanded="false" class="faq-toggle w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-white" type="button">
+<span>4. How accurate is AI food analysis?</span>
+<span class="material-symbols-outlined transition-transform duration-200 text-[#9ca3af]">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-sm text-body-sm text-[#9ca3af]">
+              AI food estimates are approximate and intended as a convenient starting point. You can review and adjust portions or ingredients before saving.
+            </div>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl border border-white/10 overflow-hidden">
+<button aria-expanded="false" class="faq-toggle w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-white" type="button">
+<span>5. Do I need gym equipment?</span>
+<span class="material-symbols-outlined transition-transform duration-200 text-[#9ca3af]">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-sm text-body-sm text-[#9ca3af]">
+              No. AIVO adapts to your environment, whether you are training at home with bodyweight or at a full gym.
+            </div>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl border border-white/10 overflow-hidden">
+<button aria-expanded="false" class="faq-toggle w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-white" type="button">
+<span>6. Can I customize my fitness plan?</span>
+<span class="material-symbols-outlined transition-transform duration-200 text-[#9ca3af]">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-sm text-body-sm text-[#9ca3af]">
+              Yes. You can adjust your schedule, preferred workout days, and fitness goals at any time.
+            </div>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl border border-white/10 overflow-hidden">
+<button aria-expanded="false" class="faq-toggle w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-white" type="button">
+<span>7. Is AIVO a medical application?</span>
+<span class="material-symbols-outlined transition-transform duration-200 text-[#9ca3af]">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-sm text-body-sm text-[#9ca3af]">
+              No. AIVO is a general fitness and nutrition wellness companion and is not a medical application.
+            </div>
+</div>
+<div class="bg-[#1a1c1f] rounded-xl border border-white/10 overflow-hidden">
+<button aria-expanded="false" class="faq-toggle w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-white" type="button">
+<span>8. How is my camera used?</span>
+<span class="material-symbols-outlined transition-transform duration-200 text-[#9ca3af]">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-sm text-body-sm text-[#9ca3af]">
+              Camera-based movement analysis is designed to work on-device to provide real-time rep counting and form feedback.
+            </div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 12. Footer -->
+<footer class="w-full bg-[#0c0e11] border-t border-white/10">
+<div class="max-w-7xl mx-auto px-6 py-12">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10">
+<div class="space-y-3">
+<a class="inline-flex items-center" href="#"><img src="/logo.svg" alt="AIVO" class="h-8 w-auto" /></a>
+<p class="font-body-sm text-body-sm text-[#9ca3af]">
+            Your AI-powered fitness and nutrition companion.
+          </p>
+</div>
+<div class="space-y-3">
+<h4 class="font-label-lg text-label-lg text-white">Product</h4>
+<ul class="space-y-2 font-body-sm text-body-sm text-[#9ca3af]">
+<li><a class="hover:text-[#ff6b00] transition-colors duration-200" href="#features">Features</a></li>
+<li><a class="hover:text-[#ff6b00] transition-colors duration-200" href="#ai-coach">AI Coach</a></li>
+<li><a class="hover:text-[#ff6b00] transition-colors duration-200" href="#nutrition">Nutrition</a></li>
+<li><a class="hover:text-[#ff6b00] transition-colors duration-200" href="#how-it-works">How It Works</a></li>
+</ul>
+</div>
+<div class="space-y-3">
+<h4 class="font-label-lg text-label-lg text-white">Resources</h4>
+<ul class="space-y-2 font-body-sm text-body-sm text-[#9ca3af]">
+<li><a class="hover:text-[#ff6b00] transition-colors duration-200" href="#faq">FAQ</a></li>
+<li><a class="hover:text-[#ff6b00] transition-colors duration-200" href="#cta">Support</a></li>
+</ul>
+</div>
+<div class="space-y-3">
+<h4 class="font-label-lg text-label-lg text-white">Legal</h4>
+<ul class="space-y-2 font-body-sm text-body-sm text-[#9ca3af]">
+<li><a class="hover:text-[#ff6b00] transition-colors duration-200" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-[#ff6b00] transition-colors duration-200" href="#">Terms of Service</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
+<p class="font-body-sm text-body-sm text-[#9ca3af]">© 2025 AIVO. All rights reserved.</p>
+</div>
+</div>
+</footer>
+<script>
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+    }
+
+    document.querySelectorAll('.faq-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!isExpanded));
+        content.classList.toggle('hidden');
+        icon.classList.toggle('rotate-180');
+      });
+    });
+  </script>
+
+
+
+
+</body></html>

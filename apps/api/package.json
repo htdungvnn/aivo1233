@@ -8,6 +8,8 @@
     "typecheck": "cf workers types && tsc"
   },
   "dependencies": {
+    "@hono/swagger-ui": "^0.6.5",
+    "@hono/zod-openapi": "^1.7.1",
     "hono": "^5.0.0"
   },
   "devDependencies": {
