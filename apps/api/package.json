@@ -8,8 +8,11 @@
     "typecheck": "cf workers types && tsc"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.32",
     "@hono/swagger-ui": "^0.6.5",
     "@hono/zod-openapi": "^1.7.1",
+    "@repo/auth-common": "workspace:*",
+    "better-auth": "^1.7.32",
     "hono": "^5.0.0"
   },
   "devDependencies": {
