@@ -1,13 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import {
+  AUTH_ERROR_MESSAGES,
+  OTP_LENGTH,
+  OTP_RESEND_COOLDOWN_SECONDS,
+  isValidEmail,
+  isValidOtp,
+  mapAuthErrorCode,
+  maskEmail,
+  normalizeEmail,
+} from '@repo/auth-common'
+
 import { Button, Link } from '../components/Button'
 import { Input } from '../components/Input'
 import { authClient, authErrorMessage } from '../features/auth/auth-client'
 import { AuthLayout } from '../layouts/AuthLayout'
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { useRouter } from '../routes/useRouter'
 
 type SocialProvider = 'google' | 'facebook'
+type LoginStep = 'email-entry' | 'otp-entry'
 
 function GoogleIcon() {
   return (
@@ -29,19 +40,29 @@ function FacebookIcon() {
 }
 
 export function LoginPage() {
+  const { navigate } = useRouter()
+  const [step, setStep] = useState<LoginStep>('email-entry')
   const [email, setEmail] = useState('')
+  const [otp, setOtp] = useState('')
   const [emailInvalid, setEmailInvalid] = useState(false)
-  const [sentEmail, setSentEmail] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null)
   const [otpError, setOtpError] = useState<string | null>(null)
+  const [resendRemaining, setResendRemaining] = useState(0)
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const normalizedEmail = email.trim()
+  useEffect(() => {
+    if (resendRemaining <= 0) return
+    const timer = window.setInterval(() => {
+      setResendRemaining((value) => Math.max(0, value - 1))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [resendRemaining])
 
-    if (!EMAIL_PATTERN.test(normalizedEmail)) {
+  const sendOtp = async () => {
+    const normalizedEmail = normalizeEmail(email)
+    if (!isValidEmail(normalizedEmail)) {
       setEmailInvalid(true)
-      setSentEmail(null)
+      setOtpError(null)
       return
     }
 
@@ -54,22 +75,88 @@ export function LoginPage() {
         type: 'sign-in',
       })
       if (error) {
-        setSentEmail(null)
         setOtpError(authErrorMessage(error))
         return
       }
-      setSentEmail(normalizedEmail)
+      setEmail(normalizedEmail)
+      setOtp('')
+      setResendRemaining(OTP_RESEND_COOLDOWN_SECONDS)
+      setStep('otp-entry')
     } catch {
-      setSentEmail(null)
-      setOtpError('Unable to send one-time passcode. Please try again.')
+      setOtpError(AUTH_ERROR_MESSAGES.NETWORK_ERROR)
     } finally {
       setSubmitting(false)
     }
   }
 
-  const handleSocialSignIn = (provider: SocialProvider) => {
-    setOtpError(`${provider} sign-in is not configured yet.`)
+  const verifyOtp = async () => {
+    const code = otp.trim()
+    if (!isValidOtp(code)) {
+      setOtpError(`Enter the ${OTP_LENGTH}-digit code from your email.`)
+      return
+    }
+
+    setOtpError(null)
+    setSubmitting(true)
+    try {
+      const { error } = await authClient.signIn.emailOtp({
+        email: normalizeEmail(email),
+        otp: code,
+      })
+      if (error) {
+        const mapped = mapAuthErrorCode(error.code, error.message)
+        setOtpError(
+          mapped === 'OTP_EXPIRED' || mapped === 'OTP_RATE_LIMITED'
+            ? AUTH_ERROR_MESSAGES[mapped]
+            : AUTH_ERROR_MESSAGES.INVALID_OTP,
+        )
+        return
+      }
+      navigate('/')
+    } catch {
+      setOtpError(AUTH_ERROR_MESSAGES.NETWORK_ERROR)
+    } finally {
+      setSubmitting(false)
+    }
   }
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (step === 'email-entry') {
+      void sendOtp()
+    } else {
+      void verifyOtp()
+    }
+  }
+
+  const handleSocialSignIn = async (provider: SocialProvider) => {
+    setOtpError(null)
+    setPendingProvider(provider)
+    try {
+      const { error } = await authClient.signIn.social({
+        provider,
+        callbackURL: window.location.origin,
+      })
+      if (error) {
+        setOtpError(authErrorMessage(error))
+      }
+    } catch {
+      setOtpError(AUTH_ERROR_MESSAGES.NETWORK_ERROR)
+    } finally {
+      setPendingProvider(null)
+    }
+  }
+
+  const primaryLabel =
+    step === 'email-entry'
+      ? submitting
+        ? 'Sending OTP…'
+        : 'Send OTP'
+      : submitting
+        ? 'Verifying…'
+        : resendRemaining > 0
+          ? `Resend OTP in ${resendRemaining}s`
+          : 'Resend OTP'
 
   return (
     <AuthLayout>
@@ -83,20 +170,22 @@ export function LoginPage() {
 
         <div className="flex flex-col gap-3 mb-6">
           <button
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-surface-container-lowest border border-surface-variant hover:border-outline-variant rounded-lg font-label-lg text-label-lg text-on-surface transition-colors duration-200 active:scale-[0.99]"
-            onClick={() => handleSocialSignIn('google')}
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-surface-container-lowest border border-surface-variant hover:border-outline-variant rounded-lg font-label-lg text-label-lg text-on-surface transition-colors duration-200 active:scale-[0.99] disabled:opacity-60"
+            disabled={pendingProvider !== null}
+            onClick={() => void handleSocialSignIn('google')}
             type="button"
           >
             <GoogleIcon />
-            <span>Continue with Google</span>
+            <span>{pendingProvider === 'google' ? 'Connecting to Google…' : 'Continue with Google'}</span>
           </button>
           <button
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-surface-container-lowest border border-surface-variant hover:border-outline-variant rounded-lg font-label-lg text-label-lg text-on-surface transition-colors duration-200 active:scale-[0.99]"
-            onClick={() => handleSocialSignIn('facebook')}
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-surface-container-lowest border border-surface-variant hover:border-outline-variant rounded-lg font-label-lg text-label-lg text-on-surface transition-colors duration-200 active:scale-[0.99] disabled:opacity-60"
+            disabled={pendingProvider !== null}
+            onClick={() => void handleSocialSignIn('facebook')}
             type="button"
           >
             <FacebookIcon />
-            <span>Continue with Facebook</span>
+            <span>{pendingProvider === 'facebook' ? 'Connecting to Facebook…' : 'Continue with Facebook'}</span>
           </button>
         </div>
 
@@ -107,43 +196,81 @@ export function LoginPage() {
         </div>
 
         <form className="space-y-5" onSubmit={handleSubmit} noValidate>
-          <div>
-            <label className="block font-label-lg text-label-lg text-on-surface mb-2" htmlFor="email">
-              Email address
-            </label>
-            <Input
-              autoComplete="email"
-              id="email"
-              invalid={emailInvalid}
-              name="email"
-              onChange={(event) => {
-                setEmail(event.target.value)
-                if (emailInvalid) setEmailInvalid(false)
-              }}
-              placeholder="name@example.com"
-              required
-              type="email"
-              value={email}
-            />
-            {emailInvalid && (
-              <p className="mt-2 font-body-sm text-body-sm text-error">
-                Please enter a valid email address.
-              </p>
-            )}
-          </div>
+          {step === 'email-entry' ? (
+            <div>
+              <label className="block font-label-lg text-label-lg text-on-surface mb-2" htmlFor="email">
+                Email address
+              </label>
+              <Input
+                autoComplete="email"
+                id="email"
+                invalid={emailInvalid}
+                name="email"
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  if (emailInvalid) setEmailInvalid(false)
+                }}
+                placeholder="name@example.com"
+                required
+                type="email"
+                value={email}
+              />
+              {emailInvalid && (
+                <p className="mt-2 font-body-sm text-body-sm text-error">
+                  {AUTH_ERROR_MESSAGES.INVALID_EMAIL}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div>
+              <label className="block font-label-lg text-label-lg text-on-surface mb-2" htmlFor="otp">
+                Verification code
+              </label>
+              <Input
+                autoComplete="one-time-code"
+                id="otp"
+                inputMode="numeric"
+                maxLength={OTP_LENGTH}
+                name="otp"
+                onChange={(event) => {
+                  setOtp(event.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH))
+                  if (otpError) setOtpError(null)
+                }}
+                placeholder="000000"
+                required
+                type="text"
+                value={otp}
+              />
+              <button
+                className="mt-2 font-body-sm text-body-sm text-primary hover:underline"
+                onClick={() => {
+                  setStep('email-entry')
+                  setOtp('')
+                  setOtpError(null)
+                }}
+                type="button"
+              >
+                Change email
+              </button>
+            </div>
+          )}
 
-          <Button className="w-full py-3 px-6 rounded-lg" disabled={submitting} type="submit">
-            {submitting ? 'Sending OTP…' : sentEmail ? 'Resend OTP' : 'Send OTP'}
+          <Button
+            className="w-full py-3 px-6 rounded-lg"
+            disabled={submitting || pendingProvider !== null || (step === 'otp-entry' && resendRemaining > 0 && !otp)}
+            type="submit"
+          >
+            {step === 'otp-entry' && otp ? (submitting ? 'Verifying…' : 'Verify code') : primaryLabel}
           </Button>
 
-          {sentEmail && (
+          {step === 'otp-entry' && (
             <div
               className="p-4 rounded-lg bg-surface-container border border-surface-variant border-l-4 border-l-primary-container"
               role="status"
               aria-live="polite"
             >
               <p className="font-body-sm text-body-sm text-on-surface">
-                One-time passcode sent to <span className="font-semibold text-primary">{sentEmail}</span>. Check your inbox to continue.
+                One-time passcode sent to <span className="font-semibold text-primary">{maskEmail(email)}</span>. Check your inbox to continue.
               </p>
             </div>
           )}

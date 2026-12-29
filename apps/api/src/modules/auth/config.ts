@@ -1,3 +1,5 @@
+import { AIVO_URLS } from '@repo/auth-common'
+
 /** Worker bindings declared in `cloudflare.config.ts`. */
 export interface AuthEnv {
   AUTH_DB: D1Database
@@ -30,7 +32,7 @@ export function getAuthConfig(env: AuthEnv) {
   }
 
   return {
-    baseURL: env.BETTER_AUTH_URL,
+    baseURL: env.BETTER_AUTH_URL || AIVO_URLS.api,
     basePath: '/api/auth',
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: origins,
