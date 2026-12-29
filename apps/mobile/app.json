@@ -9,9 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "com.anonymous.aivo"
+      "bundleIdentifier": "htdung.aivo.com"
     },
     "android": {
+      "package": "htdung.aivo.com",
       "adaptiveIcon": {
         "backgroundColor": "#0D0F12",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
