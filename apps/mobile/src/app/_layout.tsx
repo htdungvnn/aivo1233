@@ -15,7 +15,6 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="index" />
-        <Stack.Screen name="explore" />
       </Stack>
       <AnimatedSplashOverlay />
     </ThemeProvider>

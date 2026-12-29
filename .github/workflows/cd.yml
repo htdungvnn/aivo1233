@@ -12,6 +12,13 @@ on:
         description: "Apply D1 migration khi D1 có thay đổi"
         type: boolean
         default: true
+      eas_profile:
+        description: "EAS build profile cho Android/iOS"
+        type: choice
+        options:
+          - production
+          - preview
+        default: production
 
 permissions:
   contents: read
@@ -27,6 +34,7 @@ jobs:
       d1: ${{ steps.filter.outputs.d1 }}
       api: ${{ steps.filter.outputs.api }}
       web: ${{ steps.filter.outputs.web }}
+      mobile: ${{ steps.filter.outputs.mobile }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -58,6 +66,12 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'package.json'
               - 'turbo.json'
+            mobile:
+              - 'apps/mobile/**'
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'package.json'
+              - 'turbo.json'
 
   migrate-d1:
     needs: detect-changes
@@ -77,7 +91,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: "pnpm"
 
       - name: Install dependencies
@@ -109,7 +123,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: "pnpm"
 
       - name: Install dependencies
@@ -139,7 +153,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: "pnpm"
 
       - name: Install dependencies
@@ -151,3 +165,69 @@ jobs:
       - name: Deploy Web
         working-directory: apps/web
         run: pnpm exec wrangler deploy
+
+  deploy-android:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: "pnpm"
+
+      - name: Setup Expo and EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Android on Expo (EAS)
+        working-directory: apps/mobile
+        run: eas build --platform android --profile ${{ inputs.eas_profile }} --non-interactive --no-wait
+
+  deploy-ios:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: "pnpm"
+
+      - name: Setup Expo and EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build iOS on Expo (EAS)
+        working-directory: apps/mobile
+        run: eas build --platform ios --profile ${{ inputs.eas_profile }} --non-interactive --no-wait
