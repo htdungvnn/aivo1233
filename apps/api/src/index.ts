@@ -1,7 +1,13 @@
 import { swaggerUI } from '@hono/swagger-ui'
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 
+import { auth, requireAuth } from './modules/auth'
+
 const app = new OpenAPIHono()
+
+// Mount Better Auth before any catch-all route. Handles /api/auth/* including
+// sign-in/social, email-otp, get-session, and sign-out.
+app.all('/api/auth/*', (c) => auth.handler(c.req.raw))
 
 const HelloSchema = z
   .object({
@@ -28,6 +34,30 @@ const rootRoute = createRoute({
 
 app.openapi(rootRoute, (c) => {
   return c.json({ message: 'Hello Hono!' })
+})
+
+const meRoute = createRoute({
+  method: 'get',
+  path: '/api/me',
+  tags: ['Auth'],
+  summary: 'Get the authenticated user',
+  middleware: [requireAuth],
+  responses: {
+    200: {
+      description: 'Authenticated user',
+      content: {
+        'application/json': {
+          schema: z.object({ id: z.string(), email: z.string() }).openapi('User'),
+        },
+      },
+    },
+    401: { description: 'Unauthorized' },
+  },
+})
+
+app.openapi(meRoute, (c) => {
+  const user = c.get('user')
+  return c.json({ id: user.id, email: user.email })
 })
 
 app.doc('/doc', {
