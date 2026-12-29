@@ -1,3 +1,4 @@
+import { DashboardLayout } from '../layouts/DashboardLayout'
 import { LandingPage } from '../pages/LandingPage'
 import { LoginPage } from '../pages/LoginPage'
 import { RouterProvider } from './router'
@@ -11,6 +12,15 @@ function RouteView() {
       return <LoginPage />
     case '/':
       return <LandingPage />
+    case '/dashboard':
+    case '/fitness':
+    case '/nutrition':
+    case '/wellness':
+    case '/goals':
+    case '/reports':
+    case '/settings':
+    case '/profile':
+      return <DashboardLayout />
     default:
       return <LandingPage />
   }
