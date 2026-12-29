@@ -127,7 +127,7 @@ jobs:
 
       - name: Apply D1 migrations
         working-directory: apps/api
-        run: pnpm exec wrangler d1 migrations apply api-auth-db --remote
+        run: pnpm dlx wrangler d1 migrations apply aivo-db --remote
 
   deploy-api:
     needs: [detect-changes, migrate-d1]
