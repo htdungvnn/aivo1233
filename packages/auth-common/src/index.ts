@@ -1,4 +1,5 @@
-export type LoginMethod = 'google' | 'facebook' | 'email-otp';
+export * from './urls'
+export type { LoginMethod } from './types'
 
 export type LoginStep =
   | 'login'

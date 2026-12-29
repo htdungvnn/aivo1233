@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -8,19 +8,32 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { AivoColors } from '@/constants/aivo-theme';
+import {
+  AUTH_ERROR_MESSAGES,
+  OTP_LENGTH,
+  OTP_RESEND_COOLDOWN_SECONDS,
+  isValidEmail,
+  isValidOtp,
+  mapAuthErrorCode,
+  maskEmail,
+  normalizeEmail,
+} from '@repo/auth-common'
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { AivoColors } from '@/constants/aivo-theme'
+import { authClient, authErrorMessage } from '@/features/auth/auth-client'
+
+type SocialProvider = 'google' | 'facebook'
+type LoginStep = 'email-entry' | 'otp-entry'
 
 function GoogleIcon() {
   return (
     <View style={styles.iconWrap}>
       <Text style={styles.googleG}>G</Text>
     </View>
-  );
+  )
 }
 
 function FacebookIcon() {
@@ -28,31 +41,126 @@ function FacebookIcon() {
     <View style={[styles.iconWrap, styles.facebookIcon]}>
       <Text style={styles.facebookF}>f</Text>
     </View>
-  );
+  )
 }
 
 export default function LoginScreen() {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
+  const [step, setStep] = useState<LoginStep>('email-entry')
+  const [email, setEmail] = useState('')
+  const [otp, setOtp] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
+  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null)
+  const [resendRemaining, setResendRemaining] = useState(0)
 
-  const handleSendOtp = () => {
-    const trimmed = email.trim();
-    if (!EMAIL_PATTERN.test(trimmed)) {
-      setError('Please enter a valid email address.');
-      setFeedback(null);
-      return;
+  useEffect(() => {
+    if (resendRemaining <= 0) return
+    const timer = setInterval(() => {
+      setResendRemaining((value) => Math.max(0, value - 1))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [resendRemaining])
+
+  const sendOtp = useCallback(async () => {
+    const normalizedEmail = normalizeEmail(email)
+    if (!isValidEmail(normalizedEmail)) {
+      setError(AUTH_ERROR_MESSAGES.INVALID_EMAIL)
+      setFeedback(null)
+      return
     }
 
-    setError(null);
-    setSending(true);
-    // No auth endpoint yet — preserve the approved Stitch confirmation behavior.
-    setTimeout(() => {
-      setSending(false);
-      setFeedback(`Verification code sent to ${trimmed}`);
-    }, 600);
-  };
+    setError(null)
+    setFeedback(null)
+    setSending(true)
+    try {
+      const { error: authError } = await authClient.emailOtp.sendVerificationOtp({
+        email: normalizedEmail,
+        type: 'sign-in',
+      })
+      if (authError) {
+        setError(authErrorMessage(authError))
+        return
+      }
+      setEmail(normalizedEmail)
+      setOtp('')
+      setResendRemaining(OTP_RESEND_COOLDOWN_SECONDS)
+      setFeedback(`Verification code sent to ${maskEmail(normalizedEmail)}`)
+      setStep('otp-entry')
+    } catch {
+      setError(AUTH_ERROR_MESSAGES.NETWORK_ERROR)
+    } finally {
+      setSending(false)
+    }
+  }, [email])
+
+  const verifyOtp = useCallback(async () => {
+    const code = otp.trim()
+    if (!isValidOtp(code)) {
+      setError(`Enter the ${OTP_LENGTH}-digit code from your email.`)
+      return
+    }
+
+    setError(null)
+    setSending(true)
+    try {
+      const { error: authError } = await authClient.signIn.emailOtp({
+        email: normalizeEmail(email),
+        otp: code,
+      })
+      if (authError) {
+        const mapped = mapAuthErrorCode(authError.code, authError.message)
+        setError(
+          mapped === 'OTP_EXPIRED' || mapped === 'OTP_RATE_LIMITED'
+            ? AUTH_ERROR_MESSAGES[mapped]
+            : AUTH_ERROR_MESSAGES.INVALID_OTP,
+        )
+        return
+      }
+      setFeedback('Signed in successfully.')
+    } catch {
+      setError(AUTH_ERROR_MESSAGES.NETWORK_ERROR)
+    } finally {
+      setSending(false)
+    }
+  }, [email, otp])
+
+  const handleSubmit = () => {
+    if (sending || pendingProvider) return
+    void (step === 'email-entry' ? sendOtp() : verifyOtp())
+  }
+
+  const handleSocialSignIn = async (provider: SocialProvider) => {
+    setError(null)
+    setFeedback(null)
+    setPendingProvider(provider)
+    try {
+      const { error: authError } = await authClient.signIn.social({
+        provider,
+        callbackURL: '/',
+      })
+      if (authError) {
+        setError(authErrorMessage(authError))
+      }
+    } catch {
+      setError(AUTH_ERROR_MESSAGES.NETWORK_ERROR)
+    } finally {
+      setPendingProvider(null)
+    }
+  }
+
+  const primaryLabel =
+    step === 'email-entry'
+      ? sending
+        ? 'Sending...'
+        : 'Send OTP'
+      : sending
+        ? 'Verifying...'
+        : otp
+          ? 'Verify code'
+          : resendRemaining > 0
+            ? `Resend OTP in ${resendRemaining}s`
+            : 'Resend OTP'
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -82,17 +190,23 @@ export default function LoginScreen() {
             <View style={styles.social}>
               <Pressable
                 style={({ pressed }) => [styles.socialButton, pressed && styles.pressed]}
-                onPress={() => setError('Google sign-in is not configured yet.')}
+                disabled={pendingProvider !== null}
+                onPress={() => void handleSocialSignIn('google')}
                 accessibilityRole="button">
                 <GoogleIcon />
-                <Text style={styles.socialLabel}>Continue with Google</Text>
+                <Text style={styles.socialLabel}>
+                  {pendingProvider === 'google' ? 'Connecting to Google...' : 'Continue with Google'}
+                </Text>
               </Pressable>
               <Pressable
                 style={({ pressed }) => [styles.socialButton, pressed && styles.pressed]}
-                onPress={() => setError('Facebook sign-in is not configured yet.')}
+                disabled={pendingProvider !== null}
+                onPress={() => void handleSocialSignIn('facebook')}
                 accessibilityRole="button">
                 <FacebookIcon />
-                <Text style={styles.socialLabel}>Continue with Facebook</Text>
+                <Text style={styles.socialLabel}>
+                  {pendingProvider === 'facebook' ? 'Connecting to Facebook...' : 'Continue with Facebook'}
+                </Text>
               </Pressable>
             </View>
 
@@ -105,34 +219,50 @@ export default function LoginScreen() {
 
             {/* Email OTP form */}
             <View style={styles.form}>
-              <Text style={styles.label}>Email address</Text>
+              <Text style={styles.label}>
+                {step === 'email-entry' ? 'Email address' : 'Verification code'}
+              </Text>
               <TextInput
                 style={[styles.input, error && styles.inputError]}
-                placeholder="name@example.com"
+                placeholder={step === 'email-entry' ? 'name@example.com' : '000000'}
                 placeholderTextColor={AivoColors.outline}
-                value={email}
+                value={step === 'email-entry' ? email : otp}
                 onChangeText={(value) => {
-                  setEmail(value);
-                  if (error) setError(null);
+                  if (step === 'email-entry') {
+                    setEmail(value)
+                  } else {
+                    setOtp(value.replace(/\D/g, '').slice(0, OTP_LENGTH))
+                  }
+                  if (error) setError(null)
                 }}
-                keyboardType="email-address"
+                keyboardType={step === 'email-entry' ? 'email-address' : 'number-pad'}
                 autoCapitalize="none"
-                autoComplete="email"
-                textContentType="emailAddress"
-                accessibilityLabel="Email address"
+                autoComplete={step === 'email-entry' ? 'email' : 'one-time-code'}
+                textContentType={step === 'email-entry' ? 'emailAddress' : 'oneTimeCode'}
+                maxLength={step === 'email-entry' ? undefined : OTP_LENGTH}
+                accessibilityLabel={step === 'email-entry' ? 'Email address' : 'Verification code'}
                 returnKeyType="send"
-                onSubmitEditing={handleSendOtp}
+                onSubmitEditing={handleSubmit}
               />
+              {step === 'otp-entry' && (
+                <Pressable
+                  onPress={() => {
+                    setStep('email-entry')
+                    setOtp('')
+                    setError(null)
+                    setFeedback(null)
+                  }}>
+                  <Text style={styles.linkText}>Change email</Text>
+                </Pressable>
+              )}
               {error && <Text style={styles.errorText}>{error}</Text>}
 
               <Pressable
                 style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-                onPress={handleSendOtp}
-                disabled={sending}
+                onPress={handleSubmit}
+                disabled={sending || pendingProvider !== null || (step === 'otp-entry' && !otp && resendRemaining > 0)}
                 accessibilityRole="button">
-                <Text style={styles.primaryButtonLabel}>
-                  {sending ? 'Sending...' : 'Send OTP'}
-                </Text>
+                <Text style={styles.primaryButtonLabel}>{primaryLabel}</Text>
               </Pressable>
 
               {feedback && <Text style={styles.feedback}>{feedback}</Text>}
@@ -319,6 +449,11 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: AivoColors.error,
+  },
+  linkText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: AivoColors.primary,
   },
   errorText: {
     marginTop: 8,

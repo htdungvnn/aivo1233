@@ -5,6 +5,7 @@ import { emailOTP } from 'better-auth/plugins'
 
 import {
   AUTH_ERROR_MESSAGES,
+  AIVO_URLS,
   OTP_EXPIRY_SECONDS,
   OTP_LENGTH,
   mapAuthErrorCode,
@@ -39,6 +40,8 @@ export const auth = betterAuth({
     }),
   ],
   onAPIError: {
-    errorURL: `${env.WEB_APP_URL}/login.html?error=${encodeURIComponent(AUTH_ERROR_MESSAGES[mapAuthErrorCode()])}`,
+    errorURL: `${env.WEB_APP_URL}/login?error=${encodeURIComponent(AUTH_ERROR_MESSAGES[mapAuthErrorCode()])}`,
   },
 })
+
+export { AIVO_URLS }

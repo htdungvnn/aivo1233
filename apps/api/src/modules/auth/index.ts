@@ -1,4 +1,5 @@
 export { auth } from './auth'
+export { AIVO_URLS } from './auth'
 export { getAuthConfig } from './config'
 export type { AuthEnv } from './config'
 export { sendOtpEmail } from './email-service'

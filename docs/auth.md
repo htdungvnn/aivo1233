@@ -1,6 +1,6 @@
 # AIVO — Authentication Feature Specification
 
-**Status:** Proposed feature design; reconcile with actual repository and approved Stitch UI before coding  
+**Status:** Implemented in code (local verification passed; provider/D1/Email Service credentials still required for live end-to-end login)  
 **Scope:** Login only, across Web and Mobile  
 **Stack:** Better Auth + Cloudflare Workers/Hono + Cloudflare Email Service + React/Vite + Expo/React Native
 
@@ -231,6 +231,30 @@ Keep these UI-facing types in `packages/auth-common`. Better Auth's server/sessi
 
 Do not create bespoke REST endpoints for login or OTP if Better Auth already exposes them. Mount Better Auth's handler under the agreed auth prefix; document the actual URL after repository inspection.
 
+### Actual implementation map (`apps/api`, `@repo/auth-common`, `apps/web`, `apps/mobile`)
+
+| Concern | Actual path | Runtime behavior |
+|---|---|---|
+| Better Auth server | `apps/api/src/modules/auth/auth.ts` | `betterAuth` instance with `expo()` + `emailOTP()` plugins |
+| Bindings & config | `apps/api/cloudflare.config.ts`, `apps/api/src/modules/auth/config.ts` | `AUTH_DB` (D1), `EMAIL` (`send_email`), `BETTER_AUTH_SECRET`, Google/Facebook secrets, `BETTER_AUTH_URL`, `WEB_APP_URL`, `AUTH_FROM_EMAIL`, `MOBILE_APP_SCHEME`; `nodejs_compat` enabled |
+| Email OTP delivery | `apps/api/src/modules/auth/email-service.ts` | Branded HTML + plain-text OTP via `env.EMAIL.send()` |
+| Session guard | `apps/api/src/modules/auth/session.ts` | `requireAuth` middleware verifying Better Auth session server-side |
+| Handler mount | `apps/api/src/index.ts` | `app.all('/api/auth/*', (c) => auth.handler(c.req.raw))`; `GET /api/me` protected example |
+| Shared contracts | `packages/auth-common/src/index.ts` | `LoginMethod`, `LoginStep`, `LoginErrorCode`, messages, email/OTP validation, cooldown constants, `mapAuthErrorCode` |
+| Web client & UI | `apps/web/src/features/auth/auth-client.ts`, `apps/web/src/pages/LoginPage.tsx` | React SPA at `/login`; social + send/verify/resend OTP |
+| Mobile client & UI | `apps/mobile/src/features/auth/auth-client.ts`, `apps/mobile/src/app/login.tsx` | Expo client with `SecureStore`, `scheme: 'aivo'`; social + send/verify/resend OTP |
+
+**Endpoints mounted automatically by Better Auth under `/api/auth`:**
+- `POST /api/auth/sign-in/social` (`provider: 'google' | 'facebook'`, `callbackURL`)
+- `GET /api/auth/callback/:provider` (OAuth callback)
+- `POST /api/auth/email-otp/send-verification-otp` (`type: 'sign-in'`)
+- `POST /api/auth/sign-in/email-otp` (`email`, `otp`)
+- `GET /api/auth/get-session`, `POST /api/auth/sign-out`
+
+OTP settings: `otpLength: 6`, `expiresIn: 300`, `allowedAttempts: 3`, `resendStrategy: 'reuse'`, `storeOTP: 'hashed'`. Sessions: 7 days with 5-minute cookie cache; rate limit 10 requests / 60s. Email/password auth is disabled (`emailAndPassword.enabled: false`).
+
+**Provisioning prerequisites (not committed):** the single D1 database `aivo-db` (`cc974c74-01a1-4252-91dd-842b3b130811`) is bound as `AUTH_DB` in `apps/api/cloudflare.config.ts` and migrated with `apps/api/migrations/0001_better_auth.sql`; set Worker secrets (`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`), onboard an Email Sending domain and configure `AUTH_FROM_EMAIL`, register OAuth callback URLs (`https://api.aivo.website/api/auth/callback/google` and `/facebook`).
+
 ## 9. Security and operational checks
 
 - OAuth state/redirect integrity; exact callback allowlists; provider secrets only on server.
@@ -270,7 +294,159 @@ Do not create bespoke REST endpoints for login or OTP if Better Auth already exp
 7. Test all AUTH-01 to AUTH-20 states, provider callbacks, delivery failures, and session lifecycle.
 8. Open a feature PR and fix required CI checks. Do not merge or deploy without authorization.
 
-## 12. References
+## 12. Environment setup guide
+
+All API bindings are declared in `apps/api/cloudflare.config.ts`. Never commit secrets or `.dev.vars`; use Worker secrets for production and local secret simulation for development.
+
+### 12.1 Environment variables reference
+
+| Key | Scope | Type | Default / example | Purpose |
+|---|---|---|---|---|
+| `AUTH_DB` | API Worker | D1 binding | `aivo-db` (`cc974c74-01a1-4252-91dd-842b3b130811`) | Single shared D1 database for auth (`user`, `session`, `account`, `verification`) and future app data |
+| `EMAIL` | API Worker | `send_email` binding | — | Cloudflare Email Service outbound OTP sender |
+| `BETTER_AUTH_SECRET` | API Worker | Secret | generate ≥32 random bytes | Signs/encrypts Better Auth session data |
+| `GOOGLE_CLIENT_ID` | API Worker | Secret | from Google Cloud Console | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | API Worker | Secret | from Google Cloud Console | Google OAuth client secret |
+| `FACEBOOK_CLIENT_ID` | API Worker | Secret | from Meta for Developers | Facebook OAuth app ID |
+| `FACEBOOK_CLIENT_SECRET` | API Worker | Secret | from Meta for Developers | Facebook OAuth app secret |
+| `BETTER_AUTH_URL` | API Worker | Text | `https://api.aivo.website` | Public API base URL; used as OAuth `baseURL` and callback host |
+| `AUTH_FROM_EMAIL` | API Worker | Text | `login@aivo.website` | Verified sender address on an onboarded Email Service domain |
+| `WEB_APP_URL` | API Worker | Text | `https://aivo.website` | Trusted Web origin and post-login redirect |
+| `MOBILE_APP_SCHEME` | API Worker | Text | `aivo` | Trusted deep-link scheme for mobile OAuth return (matches `app.json`) |
+| `VITE_AUTH_API_URL` | Web (build-time) | Optional | `https://api.aivo.website/api` | Dev override only when pointing at a local Worker |
+| `EXPO_PUBLIC_AUTH_API_URL` | Mobile (build-time) | Optional | `https://api.aivo.website` | Dev override only when pointing at a local Worker |
+
+Canonical URLs are defined once in `packages/auth-common/src/urls.ts` (`AIVO_URLS`) and consumed by Web, Mobile, API, and docs:
+- **Web:** `https://aivo.website` (login at `https://aivo.website/login`, SPA fallback via `not_found_handling: "single-page-application"`)
+- **API:** `https://api.aivo.website` (Better Auth `/api/auth/*`, Swagger `/ui`, OpenAPI `/doc`)
+- **Mobile:** all auth calls go to `https://api.aivo.website` by default; OAuth deep links return via `aivo://`
+- **`pnpm dev`:** every client connection targets the deployed Cloudflare URL (`https://api.aivo.website`), not `localhost:8787`. Override with `VITE_AUTH_API_URL` / `EXPO_PUBLIC_AUTH_API_URL` only if intentionally testing a local Worker.
+
+Notes:
+- `getAuthConfig()` in `apps/api/src/modules/auth/config.ts` automatically trusts `${MOBILE_APP_SCHEME}://`, and adds `exp://` / `exp://**` when `BETTER_AUTH_URL` starts with `http://localhost` for Expo Go development.
+- Because Web (`aivo.website`) and API (`api.aivo.website`) are different origins, Better Auth must trust `https://aivo.website` (it does via `WEB_APP_URL`), and the Worker must allow cross-origin requests with credentials from that exact origin.
+
+### 12.2 Generate a secret
+
+```bash
+openssl rand -base64 32
+```
+
+### 12.3 `pnpm dev` (all clients call the deployed Cloudflare URL)
+
+Running `pnpm dev` from the repo root starts all apps via Turborepo, but **no client talks to `localhost:8787`**:
+
+- Web dev server: `http://localhost:5173` → auth calls go to `https://api.aivo.website/api/auth/*`
+- Mobile Expo dev: → auth calls go to `https://api.aivo.website/api/auth/*`
+- After OAuth, deployed Better Auth redirects to `https://aivo.website` (or `aivo://` on Mobile)
+
+Only override `VITE_AUTH_API_URL` / `EXPO_PUBLIC_AUTH_API_URL` when intentionally pointing at a local Worker:
+
+```bash
+VITE_AUTH_API_URL=http://localhost:8787/api pnpm --filter web dev
+EXPO_PUBLIC_AUTH_API_URL=http://<LAN-IP>:8787 pnpm --filter mobile start
+```
+
+For that local mode, set `BETTER_AUTH_URL=http://localhost:8787` and `WEB_APP_URL=http://localhost:5173` on the Worker, and register the matching localhost OAuth callbacks (Section 12.5).
+
+### 12.4 Optional local API Worker
+
+From `apps/api` (only needed if overriding the deployed URL above):
+
+```bash
+# Create local D1 simulation state (persisted under .cloudflare/state)
+npx cf d1 migrations apply cc974c74-01a1-4252-91dd-842b3b130811 --dir ./migrations --local
+
+# Create local secrets (never commit .dev.vars)
+npx cf workers secrets update BETTER_AUTH_SECRET --text "<generated-secret>" --local
+npx cf workers secrets update GOOGLE_CLIENT_ID --text "<google-client-id>" --local
+npx cf workers secrets update GOOGLE_CLIENT_SECRET --text "<google-client-secret>" --local
+npx cf workers secrets update FACEBOOK_CLIENT_ID --text "<facebook-app-id>" --local
+npx cf workers secrets update FACEBOOK_CLIENT_SECRET --text "<facebook-app-secret>" --local
+
+npx cf dev
+```
+
+For local OTP delivery, either enable a remote `send_email` binding with a verified sending domain (Workers Paid) or point `EMAIL` at a captured/fake sender in tests. No real OTP emails are sent by automated tests.
+
+### 12.5 OAuth provider console setup (Google Cloud Console & Meta for Developers)
+
+Better Auth uses the **Authorization Code + PKCE** flow on the API Worker (`<BETTER_AUTH_URL>/api/auth/*`). Both providers must know the exact callback URL that Better Auth constructs from `BETTER_AUTH_URL` and `basePath: '/api/auth'`; a mismatch produces `redirect_uri_mismatch`.
+
+#### A. Google Cloud Console → `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) → create or select a project (e.g. `AIVO`).
+2. **APIs & Services → OAuth consent screen**:
+   - Choose **External** (for public sign-in) or **Internal** (Workspace-only).
+   - Fill app name `AIVO`, user support email, and developer contact email.
+   - Add scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` (Better Auth defaults to `email` + `profile`).
+   - **Test users**: while the app is in **Testing** publishing status, add every Google account used for testing; otherwise sign-in fails with `access_denied`. Switch to **In Production** before launch (requires Google verification if sensitive scopes are used).
+3. **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
+   - Application type: **Web application**.
+   - Name: `AIVO API (Workers)`.
+   - **Authorized redirect URIs** — add all environments you will use:
+     ```text
+     https://api.aivo.website/api/auth/callback/google
+     ```
+     Optional localhost callbacks (only if running a local Worker): `http://localhost:8787/api/auth/callback/google`.
+   - **Authorized JavaScript origins**: `https://aivo.website` (and `http://localhost:5173` for local Web dev).
+4. Copy **Client ID** → `GOOGLE_CLIENT_ID`, **Client secret** → `GOOGLE_CLIENT_SECRET` into API Worker secrets (Section 12.5.C / 12.7). Never put the client secret in `apps/web` or `apps/mobile`.
+
+#### B. Meta for Developers → `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`
+
+1. Open [Meta for Developers](https://developers.facebook.com/) → **My Apps → Create App** → choose **Consumer** (Facebook Login for regular users; choose **Business** only if using Facebook Login for Business).
+2. **App Settings → Basic**:
+   - Copy **App ID** → `FACEBOOK_CLIENT_ID`.
+   - Click **Show** next to **App Secret** → copy → `FACEBOOK_CLIENT_SECRET`.
+   - Fill **App Domains** and **Privacy Policy URL** / **Terms of Service URL** (required before the app can go live).
+3. **Add product → Facebook Login → Settings**:
+   - **Valid OAuth Redirect URIs** — add the exact Better Auth callbacks:
+     ```text
+     https://api.aivo.website/api/auth/callback/facebook
+     ```
+     Optional localhost callbacks (only if running a local Worker): `http://localhost:8787/api/auth/callback/facebook`.
+   - Keep **Client OAuth Login** and **Web OAuth Login** enabled.
+   - Better Auth requests default scopes `email` and `public_profile` (see `apps/api/src/modules/auth/config.ts`).
+4. **App Review → Permissions and Features**: request `email` and `public_profile` for production. While in **Development Mode**, only admins/developers/testers listed on the app can sign in; add test accounts under **Roles** or switch the app to **Live** after review.
+5. Meta may omit `email` for phone-only accounts or revoked consent — do not fabricate an email or auto-merge accounts by unverified email (see Section 9).
+
+#### C. Wire credentials into the Worker
+
+```bash
+# Production (deployed Worker, values matching https://api.aivo.website callbacks)
+npx cf workers secrets update GOOGLE_CLIENT_ID --text "<google-client-id>"
+npx cf workers secrets update GOOGLE_CLIENT_SECRET --text "<google-client-secret>"
+npx cf workers secrets update FACEBOOK_CLIENT_ID --text "<facebook-app-id>"
+npx cf workers secrets update FACEBOOK_CLIENT_SECRET --text "<facebook-app-secret>"
+```
+
+#### D. Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `redirect_uri_mismatch` | Callback URI in Google/Meta does not exactly match `<BETTER_AUTH_URL>/api/auth/callback/<provider>` | Register `https://api.aivo.website/api/auth/callback/<provider>` and deploy the Worker with `BETTER_AUTH_URL=https://api.aivo.website` |
+| `access_denied` on Google | Test account not in OAuth consent screen **Test users** | Add the account or publish the app |
+| Facebook login works only for admins | App still in **Development Mode** | Add testers in **Roles** or submit App Review and switch to **Live** |
+| Facebook account has no email | Meta omitted `email` | Handle safely per Section 9; no unverified account linking |
+
+### 12.6 Cloudflare Email Service prerequisites
+
+1. Workers Paid plan with Email Sending enabled for an owned domain: `npx cf email-sending enable <your-domain>` (or Dashboard).
+2. Configure SPF, DKIM, and DMARC for that domain.
+3. Set `AUTH_FROM_EMAIL` to an address on the onboarded domain (e.g. `login@aivo.website`).
+4. Keep the `EMAIL` send binding in `cloudflare.config.ts`; if restricting senders, allow `AUTH_FROM_EMAIL` in `allowed_sender_addresses`.
+5. For remote delivery while running the Worker locally, set `remote: true` on the `send_email` binding.
+
+### 12.7 Production checklist
+
+- Create the production D1 database and record its `database_id` in `cloudflare.config.ts` (via Worker env, not a hardcoded secret).
+- Apply Better Auth migrations to the production D1 database before deploying the Worker.
+- Set production secrets via `cf workers secrets update` (or `cf workers secrets bulk-edit` for multiple secrets) with the production Google/Facebook credentials and a fresh `BETTER_AUTH_SECRET`.
+- Set production `BETTER_AUTH_URL`, `WEB_APP_URL`, `AUTH_FROM_EMAIL`, and `MOBILE_APP_SCHEME` to their live values.
+- Update Google/Meta authorized redirect URIs to the production callback URLs.
+- Verify `GET <BETTER_AUTH_URL>/api/auth/get-session` and `GET <BETTER_AUTH_URL>/api/me` (401 before sign-in, 200 after) before release.
+
+## 13. References
 - [Better Auth Google](https://better-auth.com/docs/authentication/google)
 - [Better Auth Facebook](https://better-auth.com/docs/authentication/facebook)
 - [Better Auth Email OTP](https://better-auth.com/docs/plugins/email-otp)
