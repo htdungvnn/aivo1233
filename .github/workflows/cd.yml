@@ -8,6 +8,19 @@ on:
         type: string
         required: false
         default: ""
+      force_deploy:
+        description: "Force deploy (optional - mặc định auto theo diff)"
+        type: choice
+        required: false
+        options:
+          - auto
+          - all
+          - d1
+          - api
+          - web
+          - android
+          - ios
+        default: auto
       apply_d1:
         description: "Apply D1 migration khi D1 có thay đổi"
         type: boolean
@@ -87,7 +100,10 @@ jobs:
 
   migrate-d1:
     needs: detect-changes
-    if: needs.detect-changes.outputs.d1 == 'true' && inputs.apply_d1
+    if: >-
+      (needs.detect-changes.outputs.d1 == 'true' && inputs.apply_d1 && inputs.force_deploy == 'auto') ||
+      inputs.force_deploy == 'd1' ||
+      (inputs.force_deploy == 'all' && inputs.apply_d1)
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -118,7 +134,11 @@ jobs:
     if: >-
       always() &&
       needs.detect-changes.result == 'success' &&
-      needs.detect-changes.outputs.api == 'true' &&
+      (
+        (needs.detect-changes.outputs.api == 'true' && inputs.force_deploy == 'auto') ||
+        inputs.force_deploy == 'api' ||
+        inputs.force_deploy == 'all'
+      ) &&
       (needs.migrate-d1.result == 'success' || needs.migrate-d1.result == 'skipped')
     runs-on: ubuntu-latest
     environment: production
@@ -143,11 +163,14 @@ jobs:
 
       - name: Deploy API Worker
         working-directory: apps/api
-        run: pnpm exec wrangler deploy
+        run: pnpm run deploy
 
   deploy-web:
     needs: detect-changes
-    if: needs.detect-changes.outputs.web == 'true'
+    if: >-
+      (needs.detect-changes.outputs.web == 'true' && inputs.force_deploy == 'auto') ||
+      inputs.force_deploy == 'web' ||
+      inputs.force_deploy == 'all'
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -176,11 +199,14 @@ jobs:
 
       - name: Deploy Web
         working-directory: apps/web
-        run: pnpm exec wrangler deploy
+        run: pnpm run deploy
 
   deploy-android:
     needs: detect-changes
-    if: needs.detect-changes.outputs.mobile == 'true'
+    if: >-
+      (needs.detect-changes.outputs.mobile == 'true' && inputs.force_deploy == 'auto') ||
+      inputs.force_deploy == 'android' ||
+      inputs.force_deploy == 'all'
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -213,7 +239,10 @@ jobs:
 
   deploy-ios:
     needs: detect-changes
-    if: needs.detect-changes.outputs.mobile == 'true'
+    if: >-
+      (needs.detect-changes.outputs.mobile == 'true' && inputs.force_deploy == 'auto') ||
+      inputs.force_deploy == 'ios' ||
+      inputs.force_deploy == 'all'
     runs-on: ubuntu-latest
     environment: production
     env:
