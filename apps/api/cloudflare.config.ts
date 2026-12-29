@@ -10,8 +10,8 @@ export default defineConfig({
     env: {
       // Single shared D1 database (`aivo-db`) for auth and future app data
       AUTH_DB: bindings.d1({
-        id: 'cc974c74-01a1-4252-91dd-842b3b130811',
-        name: 'aivo-db',
+        id: "cc974c74-01a1-4252-91dd-842b3b130811",
+        name: "aivo-db",
       }),
       // Cloudflare Email Service outbound sender for sign-in OTPs
       EMAIL: bindings.sendEmail(),
@@ -22,10 +22,10 @@ export default defineConfig({
       FACEBOOK_CLIENT_ID: bindings.secret(),
       FACEBOOK_CLIENT_SECRET: bindings.secret(),
       // Public configuration (defaults to the deployed Cloudflare URLs)
-      BETTER_AUTH_URL: bindings.text("https://api.aivo.website"),
-      AUTH_FROM_EMAIL: bindings.text("noreply@aivo.website"),
-      WEB_APP_URL: bindings.text("https://aivo.website"),
-      MOBILE_APP_SCHEME: bindings.text("aivo"),
+      BETTER_AUTH_URL: bindings.secret(),
+      AUTH_FROM_EMAIL: bindings.secret(),
+      WEB_APP_URL: bindings.secret(),
+      MOBILE_APP_SCHEME: bindings.secret(),
     },
   },
 });
