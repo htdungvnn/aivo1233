@@ -2,6 +2,7 @@ import { swaggerUI } from '@hono/swagger-ui'
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 
 import { auth, requireAuth } from './modules/auth'
+import { nutrition } from './modules/nutrition/routes'
 
 const app = new OpenAPIHono()
 
@@ -68,6 +69,8 @@ app.doc('/doc', {
     description: 'API documentation for AIVO.',
   },
 })
+
+app.route('/api/v1/nutrition', nutrition)
 
 app.get('/ui', swaggerUI({ url: '/doc' }))
 
