@@ -1,0 +1,23 @@
+{
+  "name": "@repo/nutrition-common",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schemas": "./src/schemas/index.ts",
+    "./nutrition": "./src/nutrition/index.ts",
+    "./status": "./src/status/index.ts",
+    "./errors": "./src/errors/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "typescript": "7.1.2"
+  }
+}
