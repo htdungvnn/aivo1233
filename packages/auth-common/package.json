@@ -1,5 +1,5 @@
 {
-  "name": "@repo/auth-common",
+  "name": "@aivo/auth-common",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {
-    "@repo/typescript-config": "workspace:*",
+    "@aivo/typescript-config": "workspace:*",
     "typescript": "^7.1.2"
   }
 }

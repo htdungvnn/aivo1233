@@ -11,7 +11,7 @@ const AVATAR_ASSET = require('../../assets/images/avatar-home.jpg');
 const TABS: readonly Omit<TabItem, 'active'>[] = [
   { key: 'home', label: 'Home', icon: '\uE88A' },
   { key: 'daily-plan', label: 'Daily Plan', icon: '\uE935' },
-  { key: 'ai-coach', label: 'AI Coach', icon: '\uE65F' },
+  { key: 'ai-coach', label: 'AI Coach', icon: require('../../assets/images/aivo-icon-logo.png'), iconType: 'image' },
   { key: 'meal-plan', label: 'Meal Plan', icon: '\uE556' },
   { key: 'settings', label: 'Settings', icon: '\uE8B8' },
 ];

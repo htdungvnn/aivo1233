@@ -4,8 +4,9 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@better-auth/expo": "^1.7.32",
+    "@expo-google-fonts/material-symbols": "0.4.57",
     "@expo/ui": "~58.2.1",
-    "@repo/auth-common": "workspace:*",
+    "@aivo/auth-common": "workspace:*",
     "better-auth": "^1.7.32",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",

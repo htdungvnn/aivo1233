@@ -20,7 +20,7 @@ import {
   mapAuthErrorCode,
   maskEmail,
   normalizeEmail,
-} from '@repo/auth-common'
+} from '@aivo/auth-common'
 
 import { AivoColors } from '@/constants/aivo-theme'
 import { authClient, authErrorMessage } from '@/features/auth/auth-client'

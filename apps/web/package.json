@@ -11,7 +11,7 @@
     "deploy": "pnpm run build && wrangler deploy"
   },
   "dependencies": {
-    "@repo/auth-common": "workspace:*",
+    "@aivo/auth-common": "workspace:*",
     "autoprefixer": "^10.7.1",
     "better-auth": "^1.7.32",
     "postcss": "^8.5.35",

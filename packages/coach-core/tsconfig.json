@@ -1,0 +1,3 @@
+{
+  "extends": "@aivo/typescript-config/base.json"
+}

@@ -1,5 +1,5 @@
 {
-  "name": "@repo/nutrition-common",
+  "name": "@aivo/nutrition-common",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@repo/typescript-config": "workspace:*",
+    "@aivo/typescript-config": "workspace:*",
     "typescript": "7.1.2"
   }
 }

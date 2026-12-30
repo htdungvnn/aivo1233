@@ -9,7 +9,7 @@ import {
   OTP_EXPIRY_SECONDS,
   OTP_LENGTH,
   mapAuthErrorCode,
-} from '@repo/auth-common'
+} from '@aivo/auth-common'
 
 import { sendOtpEmail } from './email-service'
 import { getAuthConfig } from './config'

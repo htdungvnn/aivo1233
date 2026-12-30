@@ -1,0 +1,19 @@
+{
+  "name": "@aivo/coach-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aivo/coach-common": "workspace:*"
+  },
+  "devDependencies": {
+    "@aivo/typescript-config": "workspace:*",
+    "typescript": "7.1.2"
+  }
+}

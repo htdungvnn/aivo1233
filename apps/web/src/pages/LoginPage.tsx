@@ -9,7 +9,7 @@ import {
   mapAuthErrorCode,
   maskEmail,
   normalizeEmail,
-} from '@repo/auth-common'
+} from '@aivo/auth-common'
 
 import { Button, Link } from '../components/Button'
 import { Input } from '../components/Input'

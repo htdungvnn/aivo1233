@@ -1,0 +1,21 @@
+{
+  "name": "@aivo/coach-common",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schemas": "./src/schemas/index.ts",
+    "./errors": "./src/errors/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@aivo/typescript-config": "workspace:*",
+    "typescript": "7.1.2"
+  }
+}

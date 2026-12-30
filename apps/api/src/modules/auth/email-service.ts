@@ -1,4 +1,4 @@
-import { OTP_EXPIRY_SECONDS } from '@repo/auth-common'
+import { OTP_EXPIRY_SECONDS } from '@aivo/auth-common'
 
 import type { AuthEnv } from './config'
 

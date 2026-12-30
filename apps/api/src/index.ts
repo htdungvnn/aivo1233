@@ -70,7 +70,9 @@ app.doc('/doc', {
   },
 })
 
-app.route('/api/v1/nutrition', nutrition)
+import { coach } from './modules/coach'
+
+app.route('/api/v1/coach', coach)
 
 app.get('/ui', swaggerUI({ url: '/doc' }))
 

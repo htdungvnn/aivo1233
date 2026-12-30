@@ -3,7 +3,7 @@ import { emailOTPClient } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
 import * as SecureStore from 'expo-secure-store'
 
-import { AUTH_ERROR_MESSAGES, AIVO_URLS, mapAuthErrorCode } from '@repo/auth-common'
+import { AUTH_ERROR_MESSAGES, AIVO_URLS, mapAuthErrorCode } from '@aivo/auth-common'
 
 // All mobile auth calls go to the deployed Cloudflare API (https://api.aivo.website).
 // EXPO_PUBLIC_AUTH_API_URL is only for explicit dev overrides.

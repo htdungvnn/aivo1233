@@ -1,4 +1,4 @@
-import { AIVO_URLS } from '@repo/auth-common'
+import { AIVO_URLS } from '@aivo/auth-common'
 
 /** Worker bindings declared in `cloudflare.config.ts`. */
 export interface AuthEnv {

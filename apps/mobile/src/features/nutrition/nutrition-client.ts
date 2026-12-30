@@ -1,4 +1,4 @@
-import { AIVO_URLS } from '@repo/auth-common'
+import { AIVO_URLS } from '@aivo/auth-common'
 
 const baseURL = process.env.EXPO_PUBLIC_AUTH_API_URL ?? AIVO_URLS.api
 

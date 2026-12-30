@@ -41,7 +41,7 @@ export function AppBottomNav({ items, onPress }: AppBottomNavProps) {
             ]}
             onPress={() => onPress?.(item.key)}>
             {item.iconType === 'image' ? (
-              <Image source={{ uri: item.icon }} style={styles.imageIcon} />
+              <Image source={typeof item.icon === 'number' ? item.icon : { uri: item.icon }} style={[styles.imageIcon, active && styles.imageIconActive]} />
             ) : (
               <Text style={[styles.symbolIcon, active && styles.symbolIconActive]}>
                 {item.icon}
@@ -103,6 +103,9 @@ const styles = StyleSheet.create({
     height: 18,
     marginVertical: 2,
     resizeMode: 'contain',
+  },
+  imageIconActive: {
+    tintColor: '#000000',
   },
   label: {
     ...AivoTypography.labelSm,
