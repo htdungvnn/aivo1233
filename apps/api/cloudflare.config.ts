@@ -15,6 +15,8 @@ export default defineConfig({
       }),
       // Cloudflare Email Service outbound sender for sign-in OTPs
       EMAIL: bindings.sendEmail(),
+      // Cloudflare Workers AI (meal plan generation + photo analysis)
+      AI: bindings.ai(),
       // Secrets (set via `cf` env/secrets, never committed)
       BETTER_AUTH_SECRET: bindings.secret(),
       GOOGLE_CLIENT_ID: bindings.secret(),

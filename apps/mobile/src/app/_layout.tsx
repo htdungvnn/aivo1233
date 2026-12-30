@@ -43,6 +43,7 @@ export default function RootLayout() {
         }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="index" />
+        <Stack.Screen name="nutrition" />
       </Stack>
       <AnimatedSplashOverlay />
     </React.Fragment>
